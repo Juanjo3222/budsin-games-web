@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="GTA VI">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a52"/><stop offset=".45" stop-color="#d1308f"/><stop offset=".8" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc561"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#ff5d9e"/></linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd1ec"/></linearGradient>
+    <clipPath id="c"><rect width="640" height="290"/></clipPath>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <g clip-path="url(#c)"><circle cx="320" cy="238" r="104" fill="url(#sun)"/><g fill="#d1308f" opacity=".9"><rect x="200" y="206" width="240" height="5"/><rect x="200" y="224" width="240" height="7"/><rect x="200" y="244" width="240" height="9"/></g></g>
+  <rect y="290" width="640" height="110" fill="#14052c"/>
+  <g stroke="#ff7ac8" stroke-opacity=".45"><path d="M0 310h640M0 335h640M0 365h640"/><path d="M320 290v110M240 290 90 400M400 290 550 400M170 290-40 400M470 290 680 400"/></g>
+  <g fill="#14052c"><path d="M64 400C68 330 78 290 92 246L100 248C92 292 88 332 90 400Z"/><path d="M96 248C70 226 40 232 22 252C48 240 72 242 96 252Z"/><path d="M96 248C84 220 58 210 34 216C60 220 80 232 96 252Z"/><path d="M96 248C112 222 140 214 164 222C140 226 118 236 98 254Z"/>
+  <path d="M566 400C562 340 552 300 540 258L548 256C560 300 566 340 572 400Z"/><path d="M544 258C570 238 600 244 618 264C592 252 568 254 544 262Z"/><path d="M544 258C558 230 586 220 610 226C584 230 564 242 546 264Z"/><path d="M544 258C528 232 500 224 476 232C500 236 522 246 542 264Z"/></g>
+  <g text-anchor="middle" font-family="Impact,'Arial Black',system-ui,sans-serif" font-weight="900">
+    <text x="320" y="186" font-size="42" letter-spacing="6" fill="#14052c" opacity=".35">GRAND THEFT GTA</text>
+    <text x="320" y="352" font-size="124" letter-spacing="2" fill="url(#txt)" stroke="#14052c" stroke-width="3" paint-order="stroke">VI</text>
+  </g>
+  <text x="602" y="30" text-anchor="end" font-size="26">🥚</text>
+</svg>

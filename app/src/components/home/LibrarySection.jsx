@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { GAMES } from "../../data/games";
+import { eggsFor } from "../../data/easter";
 import GameCard from "../GameCard";
 import MiniShelf from "../MiniShelf";
 import AdsSlot from "../AdsSlot";
@@ -45,7 +46,7 @@ export default function LibrarySection({ popularity, onPlay }) {
     } else if (sort === "popular") {
       list = list.slice().sort((a, b) => (Number(popularity[b.href]) || 0) - (Number(popularity[a.href]) || 0));
     }
-    return list;
+    return category === "Todos" ? [...eggsFor(q), ...list] : list;      // huevo de Pascua (data/easter.js)
   }, [query, category, sort, popularity, lang]);
 
   const pushHistory = useCallback((value) => {

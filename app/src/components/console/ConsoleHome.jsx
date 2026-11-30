@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GAMES } from "../../data/games";
+import { eggsFor } from "../../data/easter";
 import { useI18n } from "../../context/I18nContext";
 import { usePageTransition } from "../../context/TransitionContext";
 import { useFavoriteToggle } from "../../hooks/useFavoriteToggle";
@@ -74,7 +75,7 @@ export default function ConsoleHome({ popularity, favorites, recently, onLaunch,
       }
     }
     const q = query.trim().toLowerCase();
-    return q ? base.filter((g) => (g.title + " " + g.name).toLowerCase().includes(q)) : base;
+    return q ? [...(source === "all" ? eggsFor(q) : []), ...base.filter((g) => (g.title + " " + g.name).toLowerCase().includes(q))] : base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, favorites, recently, query, rank.current]);
 
