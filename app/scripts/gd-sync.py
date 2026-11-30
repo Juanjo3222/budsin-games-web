@@ -40,7 +40,11 @@ def patch(html):
             sys.exit(f"No se pudo aplicar el ajuste «{label}»: el HTML del autor cambió ({html.count(old)} coincidencias de {old[:60]!r}). Revisar a mano.")
         html = html.replace(old, new)
     once('<meta charset="utf-8">', '<meta charset="utf-8">\n' + GTM_HEAD, "GTM + AdSense")
-    once('<link rel="icon" href="ref/favicon.ico">', '<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">', "favicon")
+    # el autor cambió su favicon de «ref/favicon.ico» a una imagen incrustada (data:): se reemplaza cualquier <link rel="icon">
+    icons = re.findall(r'<link rel="icon"[^>]*>', html)
+    if len(icons) != 1:
+        sys.exit(f"No se pudo aplicar el ajuste «favicon»: se esperaba 1 <link rel=\"icon\"> y hay {len(icons)}. Revisar a mano.")
+    html = html.replace(icons[0], '<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">')
     once("if (!('serviceWorker' in navigator)) return;", "return; /* Budsin: sin service worker propio (el portal ya tiene el suyo en «/») */", "service worker")
     once("<body>", "<body>\n" + GTM_BODY, "noscript GTM")
     once("</body>", HOTKEY + "</body>", "classroom-hotkey")
