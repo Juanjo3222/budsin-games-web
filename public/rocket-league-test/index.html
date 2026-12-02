@@ -9964,6 +9964,33 @@ createWasm().then(() => run());
     canvas.style.aspectRatio = `${width} / ${height}`;
   }
 
+  // BUDSIN: the code parts are immutable (their jsDelivr tag never changes), so (1) try the fastest mirror first:
+  // raw.githubusercontent.com measured ~5x faster than cdn.jsdelivr.net (and works on school networks that block
+  // github.io), then gcore / cdn.jsdelivr as fallbacks; (2) fetch with cache:"force-cache" so a repeat visit reuses the
+  // browser's copy even though raw.githubusercontent only allows 5 min of caching; (3) start downloading the parts as
+  // soon as the page opens (while the player types a name), which fills the HTTP cache for the real loader below.
+  const budsinMirror = (name, attempt) => {
+    const m = /^https:\/\/cdn\.jsdelivr\.net\/gh\/squidward5\/rl-webport@([^\/]+)\/(.*)$/.exec(name);
+    if (!m) return asset(name);
+    return [
+      `https://raw.githubusercontent.com/squidward5/rl-webport/${m[1]}/${m[2]}`,
+      `https://gcore.jsdelivr.net/gh/squidward5/rl-webport@${m[1]}/${m[2]}`,
+      name,
+    ][attempt % 3];
+  };
+  window.budsinPrefetch = list => {
+    let next = 0;
+    const worker = async () => {
+      while (next < list.length) {
+        const part = list[next++];
+        for (let a = 0; a < 3; a++) {
+          try { const r = await fetch(budsinMirror(part, a), { cache: "force-cache" }); if (r.ok) { await r.arrayBuffer(); break; } } catch (e) {}
+        }
+      }
+    };
+    for (let i = 0; i < 6; i++) worker();
+  };
+
   // gzip-compressed code parts (327 MB of code, ThinLTO -O3 build, is ~61 MB on the wire); each part is decompressed as it arrives
   const wasmParts = ["https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.0.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.1.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.2.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.3.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.4.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.5.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-a/r2-gz-c21/game.wasm.6.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.7.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.8.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.9.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.10.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.11.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.12.gz", "https://cdn.jsdelivr.net/gh/squidward5/rl-webport@coop-c21-b/r2-gz-c21/game.wasm.13.gz"]; // single-file.html: the cooperative-thread build
   // Browsers without WebGPU get WebGL 2, which only works on the page's own thread: the cooperative-thread build
@@ -9988,6 +10015,7 @@ createWasm().then(() => run());
     if (query.get("gl")) return query.get("gl") === "1";
     return !(await window.uewGpuCheck).ok;
   })();
+  window.uewUseWebGL.then(gl => window.budsinPrefetch(gl ? window.uewCoopParts : wasmParts)).catch(() => {});
   window.Module = {
     canvas,
     arguments: [
@@ -10051,7 +10079,7 @@ createWasm().then(() => run());
         for (let attempt = 0; ; attempt++) {
           let got = 0;                                   // counted into `received` this try; rolled back if it fails
           try {
-            const response = await fetch(attempt % 2 ? name.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/squidward5\/rl-webport@([^\/]+)\//, "https://raw.githubusercontent.com/squidward5/rl-webport/$1/") : asset(name));
+            const response = await fetch(budsinMirror(name, attempt), { cache: "force-cache" });
             if (!response.ok) {
               if ((response.status < 500 && attempt >= 1) || attempt >= 5) throw new Error(`HTTP ${response.status} for ${name}`);
               throw new Error("server error, retrying");
