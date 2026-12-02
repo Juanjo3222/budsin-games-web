@@ -123,7 +123,7 @@ Estas funcionalidades fueron **aprobadas por el usuario** y deben implementarse 
 - **`public/site-theme.js`**: Maneja temas (light, dark, ps5, custom). El tema "custom" permite colores personalizados para Pro.
 - **`public/game-save.js`**: Wrapper GameSave para guardado en nube con detección automática Unity/localStorage.
 - **`AGENTS.md`**: Este archivo.
-- **`README.md`**: Changelog duplicado.
+- **`README.md`** (inglés, corto: resumen y últimos changelogs) y **`docs/NOTES.es.md`** (notas técnicas detalladas + changelog completo): changelog duplicado.
 
 ### 🔐 Firebase
 
