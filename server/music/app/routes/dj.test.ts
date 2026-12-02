@@ -169,3 +169,20 @@ test("after repeated gateway failures the DJ rests: status says ai=false and the
   expect(calls).toBe(3);
   await server.close();
 });
+
+test("the game helper route: 503 off, 400 bad, 200 ok, 429 budget", async () => {
+  const server = await app();
+  const ask = (payload: unknown, ip = "2.2.2.2") => server.inject({ method: "POST", url: "/api/music/ai/game", payload: payload as never, headers: { "cf-connecting-ip": ip } });
+  const q = { game: "Pacman", question: "como se juega", lang: "es" };
+  expect((await ask(q)).statusCode).toBe(503);
+  process.env.DJ_API_KEY = "secret-k";
+  expect((await ask({ ...q, game: "" })).statusCode).toBe(400);
+  globalThis.fetch = (async () => new Response(JSON.stringify({ output_text: "Con las flechas." }), { status: 200 })) as never;
+  const ok = await ask(q);
+  expect(ok.statusCode).toBe(200);
+  expect(ok.json()).toEqual({ text: "Con las flechas." });
+  expect(ok.body).not.toContain("secret-k");
+  process.env.DJ_DAILY_MAX = "1";
+  expect((await ask({ ...q, question: "otra pregunta distinta" }, "3.3.3.3")).statusCode).toBe(429);
+  await server.close();
+});

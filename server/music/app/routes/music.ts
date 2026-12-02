@@ -26,6 +26,7 @@ import { lyricsById, lyricsFor, lyricVersions } from "../lib/lyrics";
 import { resolveLink } from "../lib/resolveLink";
 import { isKnownOfficialVideo, officialVideo } from "../lib/ytmVideo";
 import { cleanLines, TARGETS, translateLyrics } from "../lib/translate";
+import { cleanGameAsk, gameAsk } from "../lib/gameAsk";
 import { InstantUnavailableError, instantFile, isInstantName, searchInstants } from "../lib/instants";
 import { cleanTtsInput, enginesAvailable, speak, TtsBudgetError } from "../lib/tts";
 import { cleanDjInput, cleanPickInput, DjBudgetError, DjBusyError, djAvailable, djComment, djEnabled, DjPausedError, djPick } from "../lib/dj";
@@ -1230,6 +1231,24 @@ export async function musicRoutes(fastify: FastifyInstance) {
     } catch (err) {
       console.warn("[music] translate failed:", err instanceof Error ? err.message : err);
       return musicError(reply, 502, "Translation failed");
+    }
+  });
+
+  // "Ask the AI about this game" (the 🤖 button on every game page). Same gateway, key and daily budget as the DJ; the
+  // page only asks when /api/music/dj/status says the AI is on. 503 = off or resting, 429 = today's budget is spent.
+  fastify.post("/api/music/ai/game", { ...perMinute(6), bodyLimit: 2 * 1024 }, async (req, reply) => {
+    if (!djEnabled()) return musicError(reply, 503, "AI is off");
+    const input = cleanGameAsk(req.body);
+    if (!input) return musicError(reply, 400, "Invalid question");
+    try {
+      const text = await gameAsk(input);
+      reply.header("cache-control", "no-store");
+      return reply.send({ text });
+    } catch (err) {
+      if (err instanceof DjBudgetError) return musicError(reply, 429, "AI budget spent for today");
+      if (err instanceof DjPausedError || err instanceof DjBusyError) return musicError(reply, 503, "AI is resting");
+      console.warn("[music] game ask failed:", err instanceof Error ? err.message : err);
+      return musicError(reply, 502, "AI failed");
     }
   });
 

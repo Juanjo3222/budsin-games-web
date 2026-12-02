@@ -123,7 +123,7 @@ export class DjPausedError extends Error {}
 export class DjBusyError extends Error {}
 
 const COMMENT_COST = 1;
-const PICK_COST = 4;
+export const PICK_COST = 4;
 const PICK_TIMEOUT_MS = 30_000;   // nobody waits for it any more: the page refines the queue in the background
 // A gateway call that times out is still billed by the provider, so repeated failures must stop the spending: 3 failures
 // within 5 minutes pause every call for 10 minutes (the page falls back to its templates and the recommender's order).
@@ -148,7 +148,7 @@ function noteFailure(now = Date.now()) {
 }
 
 /** One call to the gateway. Throws DjPausedError / DjBusyError / DjBudgetError before spending anything. */
-async function callGateway(instructions: string, input: string, maxTokens: number, cost = COMMENT_COST, timeoutMs = TIMEOUT_MS): Promise<string> {
+export async function callGateway(instructions: string, input: string, maxTokens: number, cost = COMMENT_COST, timeoutMs = TIMEOUT_MS): Promise<string> {
   if (djPaused()) throw new DjPausedError("gateway paused");
   if (active >= MAX_ACTIVE()) throw new DjBusyError("too many calls in flight");
   if (budgetLeft() < cost) throw new DjBudgetError("daily budget spent");

@@ -56,3 +56,14 @@ test("a service failure rejects and is not cached", async () => {
   ok = true;
   expect((await translateLyrics(["fail me"], "en")).lines).toEqual(["bien"]);
 });
+
+test("parseAiTranslation needs exactly one string per line and keeps blank lines blank", async () => {
+  const { parseAiTranslation } = await import("./translate");
+  const lines = ["hello", "", "world"];
+  expect(parseAiTranslation('{"src":"en","lines":["hola","","mundo"]}', lines)).toEqual({ src: "en", out: ["hola", "", "mundo"] });
+  expect(parseAiTranslation('```json\n{"src":"en","lines":["hola","x","mundo"]}\n```', lines)?.out).toEqual(["hola", "", "mundo"]);
+  expect(parseAiTranslation('{"src":"en","lines":["hola","mundo"]}', lines)).toBeNull();
+  expect(parseAiTranslation('{"lines":[1,2,3]}', lines)).toBeNull();
+  expect(parseAiTranslation("nope", lines)).toBeNull();
+  expect(parseAiTranslation('{"src":"English!","lines":["a","","b"]}', lines)?.src).toBe("");
+});

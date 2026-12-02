@@ -502,6 +502,81 @@
     } catch (e) {}
   }
 
+
+  // ─────────────────────────────────────────────
+  //  Budsin AI helper inside games: 🤖 button (left of the chat button) that opens a small panel to ask the AI about the
+  //  game being played ("how do I..?", controls, tips). Only shown when the server says the AI is on (/api/music/dj/status,
+  //  the same gateway and daily budget as DJ Juanjo). Sends only the game's title, the question and the language.
+  //  Not in the chat/music pages, not inside iframes; can be turned off with localStorage bai_gamebtn = "0".
+  // ─────────────────────────────────────────────
+  function ensureAiButton() {
+    try {
+      if (window.top !== window) return;
+      var path = location.pathname;
+      if (path.indexOf("/musica/") === 0 || path.indexOf("/chat/") === 0) return;
+      var onSite = /(^|\.)budsin\.dev$/.test(location.hostname);
+      if (!onSite && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+      if (/^\/(index\.html)?$/.test(path) || /\/(admin|settings)\.html$/.test(path)) return;
+      if (localStorage.getItem("bai_gamebtn") === "0") return;
+      if (document.getElementById("bai-fab")) return;
+      var game = String(document.title || "").split(/\s[|–—-]\s/)[0].replace(/\s+/g, " ").trim().slice(0, 80);
+      if (!game) return;
+      var API = onSite ? "https://games.budsin.dev" : location.origin;
+      var lang = "es";
+      try { var l = (localStorage.getItem("budsin_language") || "").slice(0, 2).toLowerCase(); if (l === "en" || l === "pt") lang = l; } catch (e) {}
+      var T = {
+        es: { btn: "Pregúntale a la IA sobre este juego", head: "Pregunta sobre este juego", ph: "¿Cómo se juega? ¿Cuáles son los controles?", send: "Preguntar", wait: "Pensando…", warn: "La IA puede equivocarse. No uses esto para hacer trampa.", fail: "No pude responder ahora. Intenta de nuevo en un rato.", spent: "La IA llegó a su límite de hoy. Vuelve mañana.", rest: "La IA está descansando. Intenta en unos minutos.", slow: "Demasiadas preguntas seguidas. Espera un momento.", close: "Cerrar" },
+        en: { btn: "Ask the AI about this game", head: "Ask about this game", ph: "How do I play? What are the controls?", send: "Ask", wait: "Thinking…", warn: "The AI can be wrong. Don't use it to cheat.", fail: "I couldn't answer right now. Try again in a bit.", spent: "The AI reached its limit for today. Come back tomorrow.", rest: "The AI is resting. Try again in a few minutes.", slow: "Too many questions in a row. Wait a moment.", close: "Close" },
+        pt: { btn: "Pergunte à IA sobre este jogo", head: "Pergunte sobre este jogo", ph: "Como se joga? Quais são os controles?", send: "Perguntar", wait: "Pensando…", warn: "A IA pode errar. Não use isso para trapacear.", fail: "Não consegui responder agora. Tente de novo daqui a pouco.", spent: "A IA atingiu o limite de hoje. Volte amanhã.", rest: "A IA está descansando. Tente em alguns minutos.", slow: "Perguntas demais seguidas. Espere um momento.", close: "Fechar" }
+      }[lang];
+      fetch(API + "/api/music/dj/status", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (st) {
+        if (!st || !st.ai || document.getElementById("bai-fab")) return;
+        var css = "font-family:system-ui,-apple-system,Segoe UI,sans-serif;";
+        var fab = document.createElement("button");
+        fab.id = "bai-fab"; fab.type = "button"; fab.title = T.btn; fab.setAttribute("aria-label", T.btn); fab.textContent = "🤖";
+        fab.style.cssText = "position:fixed;right:118px;bottom:14px;width:44px;height:44px;border-radius:50%;z-index:999991;display:grid;place-items:center;font-size:20px;border:0;padding:0;background:rgba(16,19,25,.9);box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14);opacity:.78;cursor:pointer;color:#fff;";
+        fab.addEventListener("mouseenter", function () { fab.style.opacity = "1"; });
+        fab.addEventListener("mouseleave", function () { fab.style.opacity = ".78"; });
+        var panel = document.createElement("div");
+        panel.id = "bai-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", T.head);
+        panel.style.cssText = css + "position:fixed;right:14px;bottom:68px;width:min(340px,calc(100vw - 28px));max-height:min(70vh,460px);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;z-index:999992;background:rgba(16,19,25,.97);color:#f3f4f6;box-shadow:0 12px 36px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.14);font-size:14px;line-height:1.4;";
+        var head = document.createElement("div");
+        head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;";
+        var title = document.createElement("span"); title.textContent = "🤖 " + T.head + " · " + game; title.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+        var x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", T.close);
+        x.style.cssText = "flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;";
+        head.appendChild(title); head.appendChild(x);
+        var out = document.createElement("div");
+        out.setAttribute("aria-live", "polite"); out.style.cssText = "overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:0;";
+        var ta = document.createElement("textarea");
+        ta.rows = 2; ta.maxLength = 200; ta.placeholder = T.ph;
+        ta.style.cssText = css + "width:100%;box-sizing:border-box;resize:none;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0b0d12;color:#fff;padding:8px;font-size:14px;";
+        var send = document.createElement("button"); send.type = "button"; send.textContent = T.send;
+        send.style.cssText = css + "border:0;border-radius:10px;padding:9px;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;";
+        var warn = document.createElement("div"); warn.textContent = T.warn; warn.style.cssText = "font-size:11px;opacity:.6;";
+        panel.appendChild(head); panel.appendChild(out); panel.appendChild(ta); panel.appendChild(send); panel.appendChild(warn);
+        // typing here must not reach the game (it listens for keys on the window/document)
+        ["keydown", "keyup", "keypress"].forEach(function (t) { panel.addEventListener(t, function (e) { e.stopPropagation(); if (t === "keydown" && e.key === "Escape") toggle(false); if (t === "keydown" && e.key === "Enter" && !e.shiftKey && e.target === ta) { e.preventDefault(); ask(); } }); });
+        var busy = false;
+        function toggle(on) { panel.hidden = on === undefined ? !panel.hidden : !on; if (!panel.hidden) ta.focus(); }
+        function ask() {
+          var q = ta.value.replace(/\s+/g, " ").trim();
+          if (busy || q.length < 2) return;
+          busy = true; send.disabled = true; out.textContent = T.wait;
+          fetch(API + "/api/music/ai/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ game: game, question: q, lang: lang }) })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+            .then(function (r) { out.textContent = r.s === 200 && r.j.text ? r.j.text : (r.s === 429 && r.j && r.j.error && /budget/i.test(String(r.j.error)) ? T.spent : r.s === 429 ? T.slow : r.s === 503 ? T.rest : T.fail); })
+            .catch(function () { out.textContent = T.fail; })
+            .then(function () { busy = false; send.disabled = false; });
+        }
+        fab.addEventListener("click", function () { toggle(); });
+        x.addEventListener("click", function () { toggle(false); });
+        send.addEventListener("click", ask);
+        document.body.appendChild(panel); document.body.appendChild(fab);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   // ───────────────────────────── arranque ─────────────────────────────
   window.addEventListener("keydown", onKeydown, true);
   window.addEventListener("focus", syncFocusLoop, true);
@@ -532,6 +607,7 @@
     ensureCorner();
     ensureMusicMenu();
     ensureChatButton();
+    ensureAiButton();
     bindAllIframes();
     startActivityListeners();
   }
