@@ -2498,5 +2498,31 @@ export const GAMES = [
     "pro": false,
     "proRelease": null,
     "isNew": true
+  },
+  {
+    "id": "rocket-league-test/index.html",
+    "name": "rocket league test",
+    "title": "Rocket League (Prueba)",
+    "href": "rocket-league-test/index.html",
+    "cover": "portadas/rocket-league-test.jpg",
+    "type": "port",
+    "category": {
+      "es": "Port",
+      "en": "Port",
+      "pt": "Port"
+    },
+    "label": {
+      "es": "Prueba",
+      "en": "Test",
+      "pt": "Teste"
+    },
+    "desc": {
+      "es": "Port web no oficial de Rocket League (wasm.rip, por zay). Versión de prueba: pesado, puede tardar en cargar y fallar; si funciona bien se queda.",
+      "en": "Unofficial web port of Rocket League (wasm.rip, by zay). Test version: heavy, may load slowly or fail; it stays if it works well.",
+      "pt": "Port web não oficial de Rocket League (wasm.rip, por zay). Versão de teste: pesado, pode demorar a carregar e falhar; fica se funcionar bem."
+    },
+    "pro": false,
+    "proRelease": null,
+    "isNew": true
   }
 ];
