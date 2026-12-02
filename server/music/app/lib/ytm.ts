@@ -824,6 +824,12 @@ function download(id: string): Promise<string> {
 /** yt-dlp runs to try in order for `id`, each as [label, args ending in the URL].
  * The env is read per call, not at load: another test file may import this
  * module first. */
+/** YouTube bot-checks datacenter IPs; YT_DLP_PROXY (e.g. socks5://127.0.0.1:40000, Cloudflare WARP in proxy mode) routes yt-dlp through another IP. */
+function proxyArgs(): string[] {
+  const p = process.env.YT_DLP_PROXY;
+  return p ? ["--proxy", p] : [];
+}
+
 function ytDlpAttempts(id: string): [string, string[]][] {
   const base = requireYtmBase();
   const instance = process.env.YTM_INVIDIOUS_INSTANCE;
@@ -915,6 +921,7 @@ function downloadWithYtDlp(id: string): Promise<string> {
           YT_DLP_CACHE_DIR,
           "--no-warnings",
           "--quiet",
+          ...proxyArgs(),
           ...extra,
         ]);
       } catch (e) {
@@ -1065,6 +1072,7 @@ function downloadVideo(id: string): Promise<string> {
           "-o", target,
           "--cache-dir", YT_DLP_CACHE_DIR,
           "--no-warnings", "--quiet",
+          ...proxyArgs(),
           ...extra,
         ]);
       } catch (e) {
