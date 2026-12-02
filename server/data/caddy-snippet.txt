@@ -1,0 +1,5 @@
+	# Budsin Data: backend local (server/data). Contadores de popularidad, etc. (SQLite).
+	handle /api/data/* {
+		header >Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:3106
+	}

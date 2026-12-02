@@ -14,6 +14,7 @@ Manual para cualquier IA (o persona) que trabaje en este repositorio. **Es corto
 | `app/` | Código fuente del portal (React 18 + Vite). Catálogo en `app/src/data/games.js`, popup de novedades en `app/src/data/changelog.js`. | El build escribe en `public/`. |
 | `server/music/` | Backend de Budsin Music (Bun + yt-dlp, AGPL-3.0) y DJ Juanjo / ayudante de IA. | Excepción autorizada. |
 | `server/chat/` | Backend de Budsin Chat (Bun + WebSocket + SQLite) y detector NSFW. | Excepción autorizada. |
+| `server/data/` | Budsin Data: datos del sitio en SQLite (popularidad; luego Pro, guardados…). | Excepción autorizada. |
 | `server/paypal/` | Servicio de suscripciones PayPal (Python, SQLite). | Excepción autorizada. |
 | `docs/` | Documentación detallada (ver §7). | |
 
@@ -92,6 +93,7 @@ Cada una anula una regla **solo para lo indicado** y no se amplía. El texto com
 |---|---|---|
 | **PayPal** (`server/paypal/`) | Servicio propio fuera de `public/`. | Firebase solo como identidad; el Secret vive en `/etc/budsin-paypal.env`. Pro = Firestore **o** PayPal. |
 | **Budsin Music** (`server/music/`) | Backend propio; cuentas de Google reutilizando el Firebase Auth existente; sincronizar gustos, listas y actividad en `music_profiles/{uid}`; **Jam** (`music_jams/{código}`); proxy de **MyInstants** para el soundboard; **ayudante de IA en juegos** y traducción de letras con IA (2-dic-2026). | Código AGPL-3.0 con enlace a la fuente. Solo los datos listados. El ayudante de IA envía únicamente título del juego, pregunta e idioma y comparte clave y tope diario con DJ Juanjo. |
+| **Budsin Data** (`server/data/`) | Mudar los **datos** de Firestore al VPS (SQLite) por fases, conservando Firebase Auth como identidad (3-dic-2026). Fase 1: popularidad. | Sin IP ni datos personales; cada fase nueva se autoriza al empezarla; copias diarias; lo no migrado sigue en Firebase. |
 | **Budsin Chat** (`server/chat/`) | Servidor propio (WebSocket + SQLite); login con el Google ya existente, **solo cuentas de colegio/universidad** verificadas; imágenes, stickers y fotos de perfil activables (20-nov-2026). | El chat **no escribe en Firestore**. Moderación obligatoria. Imágenes solo con detector NSFW que falla cerrado, caché pública para la herramienta CSAM de Cloudflare y revisión de reportes. |
 
 ## 5. Listas de verificación

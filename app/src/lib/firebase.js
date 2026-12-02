@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth";
-import { getFirestore, doc, setDoc, updateDoc, getDoc, getDocs, collection, increment, serverTimestamp, Timestamp, onSnapshot, query, orderBy, limit as fsLimit } from "firebase/firestore";
+import { getFirestore, doc, setDoc, updateDoc, getDoc, getDocs, collection, serverTimestamp, Timestamp, query, orderBy } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCBN77CtgH-J5NYWhVyW6p1jldXdxbok-U",
@@ -30,41 +30,61 @@ export function onUserChange(cb) {
   return onAuthStateChanged(auth, cb);
 }
 
+// Popularidad («Más jugados»): ya NO está en Firestore (la colección `game_popularity` gastaba ~97 lecturas por visita y
+// superó la cuota gratis). Vive en el VPS (server/data, SQLite) detrás de /api/data/*. Firebase se sigue usando para Auth,
+// Pro, guardados, etc. El ranking no necesita ser en vivo: se pide una vez, se guarda 5 min en localStorage y se refresca
+// cada 10 min mientras la pestaña está visible.
+const POP_API = "/api/data/popularity";
+const POP_CACHE_KEY = "budsin_pop_cache";
+const POP_FRESH_MS = 5 * 60_000;
+const POP_REFRESH_MS = 10 * 60_000;
+
 export async function incrementRemotePopularity(href, gameName, amount = 1) {
   try {
-    const docRef = doc(db, POPULARITY_COLLECTION, encodeURIComponent(href));
-    await setDoc(
-      docRef,
-      { href, name: gameName, hits: increment(Number(amount) || 1), updatedAt: serverTimestamp() },
-      { merge: true }
-    );
-    return true;
+    // keepalive: el juego se abre justo después (cambia de página) y la petición no debe cancelarse
+    const res = await fetch(POP_API + "/hit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ href, name: String(gameName || "").slice(0, 80) }),
+      keepalive: true,
+    });
+    return res.ok;
   } catch (err) {
-    console.warn("[Budsin] Error incrementando popularidad remota.", err);
+    console.warn("[Budsin] Error incrementando popularidad.", err);
     return false;
   }
 }
 
-export function subscribePopularity(cb) {
-  return onSnapshot(collection(db, POPULARITY_COLLECTION), (snap) => {
-    const map = {};
-    snap.docs.forEach((d) => {
-      const data = d.data() || {};
-      map[data.href || d.id] = Number(data.hits) || 0;
-    });
-    cb(map);
-  });
+function readPopCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(POP_CACHE_KEY) || "null");
+    if (c && typeof c.at === "number" && c.map && typeof c.map === "object") return c;
+  } catch (e) {}
+  return null;
 }
 
 export async function fetchPopularity() {
-  const q = query(collection(db, POPULARITY_COLLECTION), orderBy("hits", "desc"), fsLimit(200));
-  const snap = await getDocs(q);
-  const map = {};
-  snap.forEach((d) => {
-    const data = d.data() || {};
-    map[data.href || d.id] = Number(data.hits) || 0;
-  });
+  const res = await fetch(POP_API, { cache: "no-store" });
+  if (!res.ok) throw new Error("popularity HTTP " + res.status);
+  const map = (await res.json()).map || {};
+  try {
+    localStorage.setItem(POP_CACHE_KEY, JSON.stringify({ at: Date.now(), map }));
+  } catch (e) {}
   return map;
+}
+
+/** Same contract as before (callback with {href: hits}, returns an unsubscribe), but with polling and a local cache. */
+export function subscribePopularity(cb) {
+  let stopped = false;
+  const cached = readPopCache();
+  if (cached) cb(cached.map);
+  const load = () => {
+    if (stopped || document.hidden) return;
+    fetchPopularity().then((map) => { if (!stopped) cb(map); }).catch(() => {});
+  };
+  if (!cached || Date.now() - cached.at > POP_FRESH_MS) load();
+  const timer = setInterval(load, POP_REFRESH_MS);
+  return () => { stopped = true; clearInterval(timer); };
 }
 
 export const ADMIN_EMAILS = ["juvaldiviam@gmail.com", "juanjoseguravegamail@gmail.com"];

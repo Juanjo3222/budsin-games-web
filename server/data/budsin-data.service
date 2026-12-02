@@ -1,0 +1,30 @@
+[Unit]
+Description=Budsin Data - datos pequeños del sitio (SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=budsin-data
+Group=budsin-data
+EnvironmentFile=-/etc/budsin-data.env
+WorkingDirectory=/opt/budsin-data/app
+Environment=HOME=/var/lib/budsin-data
+Environment=DATA_DIR=/var/lib/budsin-data
+ExecStart=/usr/local/bin/bun index.ts
+Restart=on-failure
+RestartSec=3
+# Límites para que no pueda afectar a PayPal, a Music, al chat ni al sitio
+MemoryMax=192M
+CPUQuota=50%
+TasksMax=64
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/budsin-data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=Copia de seguridad de Budsin Data
+
+[Service]
+Type=oneshot
+ExecStart=/opt/budsin-data/backup.sh
