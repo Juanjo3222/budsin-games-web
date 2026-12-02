@@ -2189,6 +2189,12 @@ function slim(tr) {
   return { id: tr.id, title: tr.title, artist: tr.artist, artistId: tr.artistId, album: tr.album, albumId: tr.albumId, artwork: tr.artwork, duration: tr.duration, explicit: tr.explicit, isrc: tr.isrc, source: tr.source, auto: tr.auto ? 1 : undefined, station: tr.station || undefined };
 }
 function cur() { return qi >= 0 ? queue[qi] : null; }
+/* "Añadir a la cola": va justo después de la que suena (y de lo que ya añadiste a mano), no al final de la lista de búsqueda. */
+function qEnqueue(list) {
+  var at = qi < 0 ? queue.length : qi + 1;
+  while (qi >= 0 && at < queue.length && queue[at].q) at++;
+  list.forEach(function (tr, k) { var s = slim(tr); s.q = 1; queue.splice(at + k, 0, s); });
+}
 
 /* ================= playback ================= */
 function streamUrl(track) {
@@ -2398,7 +2404,7 @@ $('#npv').addEventListener('click', function (e) {
   var qrow = e.target.closest('.npvq');
   if (qrow) { playIndex(+qrow.getAttribute('data-qi')); return; }
   var add = e.target.closest('[data-simadd]');
-  if (add) { var sr = add.closest('.npvs'), st = lists[+sr.getAttribute('data-sl')][+sr.getAttribute('data-si')]; queue.push(slim(st)); if (qi < 0) { qi = 0; playIndex(0); } toast(t('addedQ')); renderQueue(); return; }
+  if (add) { var sr = add.closest('.npvs'), st = lists[+sr.getAttribute('data-sl')][+sr.getAttribute('data-si')]; qEnqueue([st]); if (qi < 0) { qi = 0; playIndex(0); } toast(t('addedQ')); renderQueue(); return; }
   var sp = e.target.closest('[data-simplay]');
   if (sp) { playList(lists[+sp.getAttribute('data-simplay')], 0); return; }
   var srow = e.target.closest('.npvs');
@@ -2976,7 +2982,7 @@ $('#main').addEventListener('scroll', closeMenu);
 
 function trackMenu(anchor, tr, pl) {
   var items = [
-    { label: t('addQ'), fn: function () { queue.push(slim(tr)); if (qi < 0) { qi = 0; playIndex(0); } toast(t('addedQ')); renderQueue(); } },
+    { label: t('addQ'), fn: function () { qEnqueue([tr]); if (qi < 0) { qi = 0; playIndex(0); } toast(t('addedQ')); renderQueue(); } },
     { label: t('radio'), fn: function () { startRadio(tr); } },
     { label: isLiked(tr) ? t('unlike') : t('like'), fn: function () { toggleLike(tr); } },
     '-', { label: t('addPl') }
@@ -3441,7 +3447,7 @@ view.addEventListener('click', function (e) {
   var asb = t_.closest('[data-albsaveb]');
   if (asb) { var al1 = albReg[asb.getAttribute('data-albsaveb')]; if (al1) toggleAlbum(al1); return; }
   var aq = t_.closest('[data-albq]');
-  if (aq) { var al2 = lists[+aq.getAttribute('data-albq')]; if (al2 && al2.length) { al2.forEach(function (tr) { queue.push(slim(tr)); }); if (qi < 0) playIndex(0); toast(t('albumAdded')); renderQueue(); } return; }
+  if (aq) { var al2 = lists[+aq.getAttribute('data-albq')]; if (al2 && al2.length) { qEnqueue(al2); if (qi < 0) playIndex(0); toast(t('albumAdded')); renderQueue(); } return; }
   if (t_.closest('a')) return; // links navigate
   var like = t_.closest('[data-like]');
   if (like) { e.stopPropagation(); var row = like.closest('.tr'); var tr = lists[+row.getAttribute('data-l')][+row.getAttribute('data-i')]; toggleLike(tr); return; }
