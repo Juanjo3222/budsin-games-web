@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { gdTarget, gdProxy, corsHeaders, MAX_BODY } from "./gdProxy";
+import { gdTarget, cdnTarget, gdProxy, corsHeaders, MAX_BODY, MAX_FILE } from "./gdProxy";
 
 const T = (p: string) => `https://www.boomlings.com/database/${p}`;
 test("only boomlings /database/*.php over https is allowed", () => {
@@ -34,7 +34,8 @@ test("rejects bad targets, methods, origins and big bodies without calling upstr
   let calls = 0;
   const f = (async () => { calls++; return new Response("x"); }) as never;
   expect((await gdProxy(req("https://evil.com/database/x.php", { method: "POST", body: "a" }), "ip-2", f)).status).toBe(400);
-  expect((await gdProxy(req(T("x.php"), { method: "GET" }), "ip-2", f)).status).toBe(405);
+  expect((await gdProxy(req(T("x.php"), { method: "PUT" }), "ip-2", f)).status).toBe(405);
+  expect((await gdProxy(req("https://www.newgrounds.com/audio/download/1", { method: "GET" }), "ip-2", f)).status).toBe(400);   // GET solo al CDN de RobTop
   expect((await gdProxy(req(T("x.php"), { method: "POST", body: "a", headers: { origin: "https://evil.com" } }), "ip-2", f)).status).toBe(403);
   expect((await gdProxy(req(T("x.php"), { method: "POST", body: "a".repeat(MAX_BODY + 1) }), "ip-2", f)).status).toBe(413);
   expect((await gdProxy(req(T("x.php"), { method: "OPTIONS", headers: { origin: "https://games.budsin.dev" } }), "ip-2", f)).status).toBe(204);
@@ -48,4 +49,25 @@ test("rate limit per visitor and upstream failure is a 502", async () => {
   expect(last).toBe(429);
   const boom = (async () => { throw new Error("net"); }) as never;
   expect((await gdProxy(req(T("x.php"), { method: "POST", body: "a" }), "ip-3", boom)).status).toBe(502);
+});
+
+test("CDN targets: only geometrydashfiles.b-cdn.net, no tricks", () => {
+  expect(cdnTarget("https://geometrydashfiles.b-cdn.net/music/574484.ogg")?.href).toBe("https://geometrydashfiles.b-cdn.net/music/574484.ogg");
+  expect(cdnTarget("http://geometrydashfiles.b-cdn.net/news/news_version.txt?token=a&expires=1")?.protocol).toBe("https:");
+  expect(cdnTarget("https://geometrydashfiles.b-cdn.net/a/../../etc")?.hostname).toBe("geometrydashfiles.b-cdn.net");   // el parser normaliza y sigue en el mismo host
+  for (const bad of ["https://evil.com/a.ogg", "https://geometrydashfiles.b-cdn.net.evil.com/a", "https://geometrydashfiles.b-cdn.net:8443/a", "https://u:p@geometrydashfiles.b-cdn.net/a", "", "x"])
+    expect(cdnTarget(bad)).toBeNull();
+});
+
+test("CDN GET streams a binary file intact and enforces type and size", async () => {
+  const bin = new Uint8Array([0, 255, 1, 254, 79, 103, 103, 83]);
+  const ok = (async () => new Response(bin, { status: 200, headers: { "content-type": "audio/ogg" } })) as never;
+  const r = await gdProxy(req("https://geometrydashfiles.b-cdn.net/music/1.ogg", { method: "GET", headers: { origin: "https://games.budsin.dev" } }), "ip-cdn", ok);
+  expect(r.status).toBe(200); expect(new Uint8Array(await r.arrayBuffer())).toEqual(bin);
+  const html = (async () => new Response("<html>", { status: 200, headers: { "content-type": "text/html" } })) as never;
+  expect((await gdProxy(req("https://geometrydashfiles.b-cdn.net/x", { method: "GET" }), "ip-cdn2", html)).status).toBe(502);
+  const big = (async () => new Response(new Uint8Array(MAX_FILE + 10), { status: 200, headers: { "content-type": "audio/ogg" } })) as never;
+  expect((await gdProxy(req("https://geometrydashfiles.b-cdn.net/x", { method: "GET" }), "ip-cdn3", big)).status).toBe(502);
+  const nf = (async () => new Response("no", { status: 404 })) as never;
+  expect((await gdProxy(req("https://geometrydashfiles.b-cdn.net/x", { method: "GET" }), "ip-cdn4", nf)).status).toBe(404);
 });

@@ -632,3 +632,4 @@ Contenido de terceros: pertenece a sus creadores (Nacho Collective); si lo piden
 ## Proxy de Geometry Dash (3-dic-2026)
 - `server/data/app/lib/gdProxy.ts`, ruta `POST /api/data/gd?url=<URL de RobTop codificada>`. Mismo formato que los proxies del autor (`base + encodeURIComponent(url)`), así que el port no necesita más cambios que añadir la base a `__gdProxyBases` y `__gdAccountProxyBases`; eso lo hace `app/scripts/gd-sync.py` (constante `OWN_PROXY`).
 - Reglas y límites: `docs/EXCEPCIONES.md`. Pruebas: `server/data/app/lib/gdProxy.test.ts`.
+- Canciones: el juego pide `GET geometrydashfiles.b-cdn.net/...` por el mismo proxy; `gdProxy.ts` las descarga con tope de 25 MB y tipo comprobado. Las de Newgrounds (`/audio/download/<id>`) siguen sin funcionar por proxy: 403 desde la IP del VPS.
