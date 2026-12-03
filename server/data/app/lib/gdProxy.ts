@@ -49,6 +49,58 @@ async function readCapped(res: Response, max: number): Promise<Uint8Array | null
   return out;
 }
 
+/* Canciones de Newgrounds: el juego pide www.newgrounds.com/audio/download/<id>, que bloquea la IP del VPS. En su lugar se le pregunta
+ * a la API de RobTop (getGJSongInfo) el enlace oficial de la canción, y solo se descarga si apunta a audio.ngfiles.com. */
+export const NG_DL_RE = /^\/audio\/download\/(\d{1,9})$/;
+export const SONG_HOST = "audio.ngfiles.com";
+export const SONG_PATH_RE = /^\/\d{1,9}\/[A-Za-z0-9_.()%+,'!&\- ]{1,200}\.(mp3|ogg)$/i;
+export const SONG_CACHE_BYTES = 40 * 1024 * 1024;
+export const MAX_SONGS_INFLIGHT = 3;   // cada canción se guarda entera en memoria mientras baja
+let songsInflight = 0;
+
+export function ngSongId(raw: string | null): string | null {
+  if (!raw || raw.length > 120) return null;
+  let u: URL;
+  try { u = new URL(raw); } catch { return null; }
+  if ((u.protocol !== "https:" && u.protocol !== "http:") || u.port || u.username || u.password) return null;
+  if (u.hostname !== "www.newgrounds.com" && u.hostname !== "newgrounds.com") return null;
+  return NG_DL_RE.exec(u.pathname)?.[1] ?? null;
+}
+
+/** Saca el enlace del campo 10 de la respuesta de getGJSongInfo y lo valida. */
+export function songUrlFromInfo(text: string): URL | null {
+  const parts = text.split("~|~");
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    if (parts[i] !== "10") continue;
+    try {
+      const u = new URL(decodeURIComponent(parts[i + 1]));
+      if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+      if (u.hostname !== SONG_HOST || u.port || u.username || u.password || !SONG_PATH_RE.test(decodeURIComponent(u.pathname))) return null;
+      return new URL(`https://${SONG_HOST}${u.pathname}${u.search}`);
+    } catch { return null; }
+  }
+  return null;
+}
+
+export class SongCache {
+  private m = new Map<string, { b: Uint8Array; t: number; type: string }>();
+  private bytes = 0;
+  get(id: string, now = Date.now()) {
+    const e = this.m.get(id);
+    if (!e) return null;
+    if (now - e.t > 3600_000) { this.bytes -= e.b.length; this.m.delete(id); return null; }
+    this.m.delete(id); this.m.set(id, e);   // más reciente al final
+    return e;
+  }
+  set(id: string, b: Uint8Array, type: string, now = Date.now()) {
+    if (b.length > SONG_CACHE_BYTES / 2) return;
+    while (this.bytes + b.length > SONG_CACHE_BYTES && this.m.size) { const k = this.m.keys().next().value as string; this.bytes -= this.m.get(k)!.b.length; this.m.delete(k); }
+    this.m.set(id, { b, t: now, type }); this.bytes += b.length;
+  }
+  get size() { return this.m.size; }
+}
+export const songCache = new SongCache();
+
 export function corsHeaders(origin: string | null): Record<string, string> {
   const h: Record<string, string> = { Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
   if (origin && ORIGIN_RE.test(origin)) h["Access-Control-Allow-Origin"] = origin;
@@ -73,13 +125,39 @@ export async function gdProxy(req: Request, who: string, fetchImpl: typeof fetch
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST" && req.method !== "GET") return err(405, "GET or POST only");
   const param = new URL(req.url).searchParams.get("url");
-  const target = req.method === "GET" ? cdnTarget(param) : gdTarget(param);
-  if (!target) return err(400, "target not allowed");
+  const songId = req.method === "GET" ? ngSongId(param) : null;
+  const target = songId ? null : req.method === "GET" ? cdnTarget(param) : gdTarget(param);
+  if (!target && !songId) return err(400, "target not allowed");
   const origin = req.headers.get("origin");
   if (origin && !ORIGIN_RE.test(origin)) return err(403, "origin not allowed");
   if (!limiter.allow(who)) return err(429, "slow down");
   if (limiter.inflight >= MAX_INFLIGHT) return err(503, "busy");
-  if (req.method === "GET") {
+  if (songId) {
+    const hit = songCache.get(songId);
+    if (hit) return new Response(hit.b, { status: 200, headers: { ...cors, "content-type": hit.type, "cache-control": "no-store" } });
+    if (songsInflight >= MAX_SONGS_INFLIGHT) return err(503, "busy");
+    songsInflight++;
+    limiter.inflight++;
+    try {
+      const info = await fetchImpl(new URL("https://www.boomlings.com/database/getGJSongInfo.php"), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "" }, body: `secret=Wmfd2893gb7&songID=${songId}`, signal: AbortSignal.timeout(10_000), redirect: "manual" });
+      const file = info.ok ? songUrlFromInfo((await info.text()).slice(0, 8192)) : null;
+      if (!file) return err(404, "song not available");
+      const up = await fetchImpl(file, { method: "GET", headers: { "User-Agent": "BudsinGD/1.0" }, signal: AbortSignal.timeout(25_000), redirect: "manual" });
+      if (!up.ok) return err(up.status >= 400 && up.status < 600 ? up.status : 502, "upstream status");
+      const type = up.headers.get("content-type") ?? "";
+      if (!/^audio\//i.test(type)) return err(502, "unexpected type");
+      const bytes = await readCapped(up, MAX_FILE);
+      if (!bytes) return err(502, "file too big");
+      songCache.set(songId, bytes, type);
+      return new Response(bytes, { status: 200, headers: { ...cors, "content-type": type, "cache-control": "no-store" } });
+    } catch {
+      return err(502, "upstream failed");
+    } finally {
+      songsInflight--;
+      limiter.inflight--;
+    }
+  }
+  if (req.method === "GET" && target) {
     limiter.inflight++;
     try {
       const up = await fetchImpl(target, { method: "GET", headers: { "User-Agent": "BudsinGD/1.0" }, signal: AbortSignal.timeout(20_000), redirect: "manual" });
@@ -97,6 +175,7 @@ export async function gdProxy(req: Request, who: string, fetchImpl: typeof fetch
   }
   const body = await req.text();
   if (body.length > MAX_BODY) return err(413, "too big");
+  if (!target) return err(400, "target not allowed");
   limiter.inflight++;
   try {
     const up = await fetchImpl(target, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "" }, body, signal: AbortSignal.timeout(10_000), redirect: "manual" });

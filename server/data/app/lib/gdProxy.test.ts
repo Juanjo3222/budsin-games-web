@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { gdTarget, cdnTarget, gdProxy, corsHeaders, MAX_BODY, MAX_FILE } from "./gdProxy";
+import { gdTarget, cdnTarget, gdProxy, corsHeaders, MAX_BODY, MAX_FILE, ngSongId, songUrlFromInfo, songCache } from "./gdProxy";
 
 const T = (p: string) => `https://www.boomlings.com/database/${p}`;
 test("only boomlings /database/*.php over https is allowed", () => {
@@ -35,7 +35,7 @@ test("rejects bad targets, methods, origins and big bodies without calling upstr
   const f = (async () => { calls++; return new Response("x"); }) as never;
   expect((await gdProxy(req("https://evil.com/database/x.php", { method: "POST", body: "a" }), "ip-2", f)).status).toBe(400);
   expect((await gdProxy(req(T("x.php"), { method: "PUT" }), "ip-2", f)).status).toBe(405);
-  expect((await gdProxy(req("https://www.newgrounds.com/audio/download/1", { method: "GET" }), "ip-2", f)).status).toBe(400);   // GET solo al CDN de RobTop
+  expect((await gdProxy(req("https://www.newgrounds.com/other/1", { method: "GET" }), "ip-2", f)).status).toBe(400);   // GET solo al CDN de RobTop y a /audio/download/<id>
   expect((await gdProxy(req(T("x.php"), { method: "POST", body: "a", headers: { origin: "https://evil.com" } }), "ip-2", f)).status).toBe(403);
   expect((await gdProxy(req(T("x.php"), { method: "POST", body: "a".repeat(MAX_BODY + 1) }), "ip-2", f)).status).toBe(413);
   expect((await gdProxy(req(T("x.php"), { method: "OPTIONS", headers: { origin: "https://games.budsin.dev" } }), "ip-2", f)).status).toBe(204);
@@ -70,4 +70,37 @@ test("CDN GET streams a binary file intact and enforces type and size", async ()
   expect((await gdProxy(req("https://geometrydashfiles.b-cdn.net/x", { method: "GET" }), "ip-cdn3", big)).status).toBe(502);
   const nf = (async () => new Response("no", { status: 404 })) as never;
   expect((await gdProxy(req("https://geometrydashfiles.b-cdn.net/x", { method: "GET" }), "ip-cdn4", nf)).status).toBe(404);
+});
+
+const INFO = (u: string) => `1~|~574484~|~2~|~F-777 - Sonic Blaster~|~3~|~286~|~10~|~${encodeURIComponent(u)}~|~16~|~`;
+test("song ids and the official link from getGJSongInfo", () => {
+  expect(ngSongId("https://www.newgrounds.com/audio/download/574484")).toBe("574484");
+  expect(ngSongId("https://newgrounds.com/audio/download/9")).toBe("9");
+  for (const bad of ["https://evil.com/audio/download/1", "https://www.newgrounds.com/audio/download/abc", "https://www.newgrounds.com/portal/view/1", ""]) expect(ngSongId(bad)).toBeNull();
+  expect(songUrlFromInfo(INFO("https://audio.ngfiles.com/574000/574484_F-777---Sonic-Blaster.mp3?f1398531790"))?.hostname).toBe("audio.ngfiles.com");
+  for (const bad of ["https://evil.com/574000/a.mp3", "https://audio.ngfiles.com.evil.com/574000/a.mp3", "https://audio.ngfiles.com/x/a.mp3", "https://audio.ngfiles.com/574000/a.html", "file:///etc/passwd"]) expect(songUrlFromInfo(INFO(bad))).toBeNull();
+  expect(songUrlFromInfo("garbage")).toBeNull();
+});
+
+test("Newgrounds song: asks RobTop for the link, downloads from audio.ngfiles.com, then serves from cache", async () => {
+  const bin = new Uint8Array([73, 68, 51, 4, 0, 255]);
+  const calls: string[] = [];
+  const f = (async (u: URL, init: RequestInit) => {
+    calls.push(`${init.method} ${u.hostname}`);
+    if (u.hostname === "www.boomlings.com") return new Response(INFO("https://audio.ngfiles.com/9000/9_Song.mp3?f1"), { status: 200 });
+    return new Response(bin, { status: 200, headers: { "content-type": "audio/mpeg" } });
+  }) as never;
+  const u = "https://www.newgrounds.com/audio/download/9";
+  const r1 = await gdProxy(req(u, { method: "GET", headers: { origin: "https://games.budsin.dev" } }), "ip-song1", f);
+  expect(r1.status).toBe(200); expect(new Uint8Array(await r1.arrayBuffer())).toEqual(bin);
+  const r2 = await gdProxy(req(u, { method: "GET" }), "ip-song2", f);
+  expect(r2.status).toBe(200); expect(calls).toEqual(["POST www.boomlings.com", "GET audio.ngfiles.com"]);   // la segunda sale del caché
+  expect(songCache.size).toBeGreaterThan(0);
+});
+
+test("Newgrounds song with an unexpected link or a missing song is not fetched", async () => {
+  const hosts: string[] = [];
+  const f = (async (u: URL) => { hosts.push(u.hostname); return new Response(INFO("https://evil.com/1/a.mp3"), { status: 200 }); }) as never;
+  expect((await gdProxy(req("https://www.newgrounds.com/audio/download/77", { method: "GET" }), "ip-song3", f)).status).toBe(404);
+  expect(hosts).toEqual(["www.boomlings.com"]);
 });

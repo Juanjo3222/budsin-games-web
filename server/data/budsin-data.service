@@ -14,7 +14,7 @@ ExecStart=/usr/local/bin/bun index.ts
 Restart=on-failure
 RestartSec=3
 # Límites para que no pueda afectar a PayPal, a Music, al chat ni al sitio
-MemoryMax=192M
+MemoryMax=384M
 CPUQuota=50%
 TasksMax=64
 NoNewPrivileges=true
