@@ -52,3 +52,25 @@ test("admin list parses emails case-insensitively", () => {
   expect(adminEmails(" A@b.c , d@e.f ,").has("a@b.c")).toBe(true);
   expect(adminEmails("").size).toBe(0);
 });
+
+test("leaving a track early is a skip; finishing most of it is not", () => {
+  const p = new Presence(); const t = 40_000_000;
+  p.beat({ ...beat("sess-aaaaaa", "t1"), pos: 5, dur: 200 }, null, t);
+  p.beat({ ...beat("sess-aaaaaa", "t2"), pos: 3, dur: 180 }, null, t + 10_000);      // dejó t1 al 2.5 %
+  p.beat({ ...beat("sess-aaaaaa", "t2"), pos: 150, dur: 180 }, null, t + 40_000);
+  p.beat({ ...beat("sess-aaaaaa", "t3"), pos: 1, dur: 210 }, null, t + 60_000);      // dejó t2 al 83 %
+  const s = p.snapshot(t + 61_000);
+  const byTitle = Object.fromEntries(s.recent.map((e) => [e.title, e]));
+  expect(byTitle["Song t1"].skipped).toBe(true);
+  expect(byTitle["Song t2"].skipped).toBe(false); expect(byTitle["Song t2"].listenedPct).toBe(83);
+  expect(byTitle["Song t3"].listenedPct).toBeNull();                                  // sigue sonando
+  expect(s.skipPct).toBe(50);
+  expect(s.live[0].pct).toBe(0);
+});
+
+test("garbage positions are ignored", () => {
+  const p = new Presence(); const t = 50_000_000;
+  p.beat({ ...beat("sess-aaaaaa", "t1"), pos: -5, dur: Infinity }, null, t);
+  p.beat({ ...beat("sess-aaaaaa", "t2"), pos: NaN as never, dur: 1e12 }, null, t + 10_000);
+  expect(p.snapshot(t + 11_000).live[0].pct).toBeNull();
+});

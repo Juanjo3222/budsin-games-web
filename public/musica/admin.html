@@ -15,55 +15,99 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="robots" content="noindex,nofollow">
 <title>Budsin Music · Panel admin</title>
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0a0c11;--card:#121722;--line:#1e2533;--txt:#e9ecf3;--mut:#8b93a7;--red:#ef4444;--grn:#34d399;--yel:#fbbf24;--blu:#60a5fa}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0d12;color:#e8eaf0}
-header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #1d222c;position:sticky;top:0;background:#0b0d12;z-index:2}
-h1{font-size:16px;margin:0;flex:1}
-button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:#ef4444;color:#fff;font-weight:700;cursor:pointer}
-button.ghost{background:#1d222c}
-main{padding:16px 18px;display:grid;gap:14px;max-width:1200px;margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.card,.panel{background:#121620;border:1px solid #1d222c;border-radius:14px;padding:12px 14px}
-.card b{display:block;font-size:26px}
-.card span{opacity:.65;font-size:12px}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:0 0 8px}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #1a1f29;vertical-align:top;overflow-wrap:anywhere}
-th{opacity:.55;font-weight:600;font-size:12px}
-.acct{color:#fbbf24}.anon{opacity:.75}.pause{opacity:.5}
-.bars{display:flex;align-items:flex-end;gap:2px;height:70px}
-.bars i{flex:1;background:#ef4444;min-height:2px;border-radius:2px 2px 0 0}
-.note{font-size:12px;opacity:.6}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(1200px 500px at 10% -10%,#1a1226 0,transparent 60%),var(--bg);color:var(--txt)}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,12,17,.85);backdrop-filter:blur(10px);z-index:5}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,#f97316,#ef4444)}
+h1{font-size:16px;margin:0;line-height:1.1}
+h1 small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:2px}
+.sp{flex:1}
+.live{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:p 2s infinite}
+.dot.off{background:#6b7280;animation:none}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:var(--line);color:var(--txt);font-weight:600}
+main{padding:20px 22px 40px;display:grid;gap:18px;max-width:1280px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.stat .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#1a2030}
+.stat b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.stat span{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
+.box h2{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.box h2 em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.list{display:grid;gap:10px}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+.l{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#0f131c;border:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#222a3b;color:#cfd6e6}
+.av.acct{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+.who{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who.acct{color:var(--yel)}
+.song{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{height:4px;background:#1e2533;border-radius:4px;margin-top:7px;overflow:hidden}
+.pg i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#ef4444);border-radius:4px;transition:width .8s}
+.st{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#1e2533;color:var(--mut)}
+.chip.play{background:rgba(52,211,153,.15);color:var(--grn)}
+.chip.pause{background:rgba(251,191,36,.15);color:var(--yel)}
+.chip.good{background:rgba(52,211,153,.15);color:var(--grn)}
+.chip.mid{background:rgba(251,191,36,.15);color:var(--yel)}
+.chip.bad{background:rgba(239,68,68,.18);color:#fca5a5}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px;background:repeating-linear-gradient(to top,transparent 0,transparent 29px,#1a2030 29px,#1a2030 30px)}
+.bars i{flex:1;background:linear-gradient(180deg,#f97316,#ef4444);min-height:3px;border-radius:3px 3px 0 0;opacity:.9}
+.bars i:hover{opacity:1;filter:brightness(1.2)}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:6px}
+.top{display:grid;gap:8px;counter-reset:n}
+.t{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center}
+.t:before{counter-increment:n;content:counter(n);color:var(--mut);font-weight:700;text-align:center}
+.t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tl{display:grid;gap:2px}
+.e{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #161c28}
+.e:last-child{border:0}
+.e time{color:var(--mut);font-size:12px}
+.hl{display:flex;flex-wrap:wrap;gap:8px}
+.hl .chip{font-size:12px;padding:5px 11px}
+#gate{text-align:center;padding:90px 20px}
+#gate .logo{margin:0 auto 14px;width:56px;height:56px;font-size:28px;border-radius:16px}
 .err{color:#fca5a5}
-#gate{text-align:center;padding:60px 20px}
-.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
-@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.note{color:var(--mut);font-size:12px}
 </style>
 </head>
-<body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WKVW2STJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<header><h1>🎧 Budsin Music · Panel admin</h1><span id="who" class="note"></span><button id="out" class="ghost" hidden>Salir</button></header>
-<div id="gate"><p>Solo para administradores.</p><button id="in">Entrar con Google</button><p id="msg" class="note"></p></div>
+<header>
+  <div class="logo">🎧</div>
+  <h1>Budsin Music<small>Panel de administración</small></h1>
+  <div class="sp"></div>
+  <div class="live"><span class="dot off" id="dot"></span><span id="upd">sin conexión</span></div>
+  <span id="who" class="note"></span>
+  <button id="out" class="ghost" hidden>Salir</button>
+</header>
+<div id="gate"><div class="logo">🔒</div><p>Solo para administradores.</p><button id="in">Entrar con Google</button><p id="msg" class="note"></p></div>
 <main id="app" hidden>
-  <div class="cards">
-    <div class="card"><b id="cL">–</b><span>escuchando ahora</span></div>
-    <div class="card"><b id="cP">–</b><span>con música sonando</span></div>
-    <div class="card"><b id="cA">–</b><span>con cuenta</span></div>
-    <div class="card"><b id="c24">–</b><span>sesiones en 24 h</span></div>
-    <div class="card"><b id="cH">–</b><span>streams abiertos</span></div>
+  <div class="stats">
+    <div class="stat"><div class="ic">👂</div><div><b id="cL">–</b><span>escuchando ahora</span></div></div>
+    <div class="stat"><div class="ic">▶️</div><div><b id="cP">–</b><span>con música sonando</span></div></div>
+    <div class="stat"><div class="ic">👤</div><div><b id="cA">–</b><span>con cuenta</span></div></div>
+    <div class="stat"><div class="ic">🎯</div><div><b id="cK">–</b><span>escuchado de media (1 h)</span></div></div>
+    <div class="stat"><div class="ic">⏭️</div><div><b id="cS">–</b><span>canciones saltadas (1 h)</span></div></div>
+    <div class="stat"><div class="ic">🗓️</div><div><b id="c24">–</b><span>sesiones en 24 h</span></div></div>
   </div>
-  <div class="panel"><h2>Canciones por minuto (última hora)</h2><div class="bars" id="bars"></div><div class="note">izquierda = hace 60 min · derecha = ahora</div></div>
-  <div class="cols">
-    <div class="panel"><h2>Ahora mismo</h2><table><thead><tr><th>Quién</th><th>Canción</th><th>Desde</th></tr></thead><tbody id="live"></tbody></table></div>
-    <div class="panel"><h2>Más pedidas (1 h)</h2><table><tbody id="top"></tbody></table></div>
+  <div class="grid">
+    <div class="box"><h2>Ahora mismo <em id="nLive"></em></h2><div class="list" id="live"></div></div>
+    <div class="box"><h2>Más pedidas · 1 h</h2><div class="top" id="top"></div></div>
   </div>
-  <div class="panel"><h2>Últimos cambios de canción</h2><table><thead><tr><th>Hace</th><th>Quién</th><th>Canción</th></tr></thead><tbody id="recent"></tbody></table></div>
-  <div class="panel"><h2>Salud</h2><div id="health" class="note"></div></div>
-  <p class="note">Datos solo en memoria del servidor, se borran a las 24 h o al reiniciar. Sin IP. Ver docs/EXCEPCIONES.md.</p>
+  <div class="box"><h2>Cambios de canción por minuto <em>última hora</em></h2><div class="bars" id="bars"></div><div class="axis"><span>hace 60 min</span><span>hace 30 min</span><span>ahora</span></div></div>
+  <div class="box"><h2>Últimos cambios <em>verde = la oyó casi entera · rojo = la saltó</em></h2><div class="tl" id="recent"></div></div>
+  <div class="box"><h2>Salud del servicio</h2><div class="hl" id="health"></div></div>
+  <p class="note">Datos solo en memoria del servidor: se borran a las 24 h o al reiniciar. Sin IP ni datos del dispositivo. Ver docs/EXCEPCIONES.md.</p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -73,26 +117,52 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   firebase.initializeApp({ apiKey: "AIzaSyCBN77CtgH-J5NYWhVyW6p1jldXdxbok-U", authDomain: "juanjo-games.firebaseapp.com", projectId: "juanjo-games", appId: "1:927529249414:web:410a686dc7f0da25ec3f07" });
   var timer = null, user = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function row(tb, cells) { var tr = el('tr'); cells.forEach(function (c) { var td = el('td'); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); }
-  function who(tag, acct) { return acct ? el('span', 'acct', acct.email ? (acct.name ? acct.name + ' · ' : '') + acct.email : String(acct)) : el('span', 'anon', tag); }
-  function ago(s) { return s < 90 ? s + ' s' : Math.round(s / 60) + ' min'; }
-  function fill(id, rows) { var tb = $(id); tb.textContent = ''; rows.forEach(function (r) { row(tb, r); }); if (!rows.length) row(tb, ['—']); }
+  function ago(s) { return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; }
+  function clear(id) { var n = $(id); n.textContent = ''; return n; }
+  function empty(n, msg) { n.appendChild(el('div', 'empty', msg)); }
+  function label(tag, acct) { return acct ? (acct.name ? acct.name + ' · ' : '') + acct.email : tag; }
+  function chip(txt, cls) { return el('span', 'chip' + (cls ? ' ' + cls : ''), txt); }
   function render(d) {
-    $('cL').textContent = d.listeners; $('cP').textContent = d.playing; $('cA').textContent = d.signedIn; $('c24').textContent = d.sessions24h; $('cH').textContent = d.health.open;
-    var max = Math.max.apply(null, d.perMinute.concat(1)), bars = $('bars'); bars.textContent = '';
-    d.perMinute.forEach(function (n, i) { var b = el('i'); b.style.height = Math.round(n / max * 100) + '%'; b.title = (60 - i) + ' min: ' + n; bars.appendChild(b); });
-    fill('live', d.live.map(function (s) { var song = el('span', s.playing ? '' : 'pause', (s.playing ? '' : '⏸ ') + (s.title || '—') + (s.artist ? ' — ' + s.artist : '')); return [who(s.tag, s.account), song, ago(s.sinceSec)]; }));
-    fill('top', d.top.map(function (t) { return [t.plays + '×', t.title + (t.artist ? ' — ' + t.artist : '')]; }));
-    fill('recent', d.recent.map(function (e) { return [ago(e.agoSec), who(e.tag, e.account ? { email: e.account } : null), e.title + (e.artist ? ' — ' + e.artist : '')]; }));
-    var h = d.health, srcs = h.sources ? JSON.stringify(h.sources) : '';
-    $('health').textContent = 'streams: ' + h.open + ' abiertos, ' + h.started + ' iniciados, ' + h.finished + ' terminados · memoria ' + h.rssMb + ' MB · encendido ' + Math.round(h.uptimeSec / 60) + ' min' + (srcs ? ' · fuentes: ' + srcs : '');
+    $('cL').textContent = d.listeners; $('cP').textContent = d.playing; $('cA').textContent = d.signedIn; $('c24').textContent = d.sessions24h;
+    $('cK').textContent = d.listenPct == null ? '–' : d.listenPct + '%'; $('cS').textContent = d.skipPct == null ? '–' : d.skipPct + '%';
+    $('nLive').textContent = d.listeners ? d.listeners + (d.listeners === 1 ? ' persona' : ' personas') : '';
+    var live = clear('live');
+    if (!d.live.length) empty(live, 'Nadie escuchando ahora mismo 😴');
+    d.live.forEach(function (s) {
+      var r = el('div', 'l'), name = label(s.tag, s.account);
+      var av = el('div', 'av' + (s.account ? ' acct' : ''), s.account ? (name.trim()[0] || '?').toUpperCase() : '#' + s.tag.replace(/\D/g, ''));
+      var mid = el('div'); mid.appendChild(el('div', 'who' + (s.account ? ' acct' : ''), name));
+      mid.appendChild(el('div', 'song', s.title || '—')); mid.appendChild(el('div', 'art', s.artist || ''));
+      if (s.pct != null) { var pg = el('div', 'pg'), bar = el('i'); bar.style.width = s.pct + '%'; pg.appendChild(bar); mid.appendChild(pg); }
+      var st = el('div', 'st'); st.appendChild(chip(s.playing ? '▶ sonando' : '⏸ pausa', s.playing ? 'play' : 'pause')); st.appendChild(el('div', null, 'hace ' + ago(s.sinceSec)));
+      r.appendChild(av); r.appendChild(mid); r.appendChild(st); live.appendChild(r);
+    });
+    var top = clear('top');
+    if (!d.top.length) empty(top, 'Aún no hay datos');
+    d.top.forEach(function (t) { var r = el('div', 't'), m = el('div'); m.appendChild(el('b', null, t.title || '—')); m.appendChild(el('span', 'art', t.artist || '')); r.appendChild(m);
+      var c = el('div'); c.appendChild(chip(t.plays + '×')); if (t.skips) { c.appendChild(document.createTextNode(' ')); c.appendChild(chip('⏭ ' + t.skips, 'bad')); } r.appendChild(c); top.appendChild(r); });
+    var bars = clear('bars'), max = Math.max.apply(null, d.perMinute.concat(1));
+    d.perMinute.forEach(function (n, i) { var b = el('i'); b.style.height = Math.max(3, Math.round(n / max * 100)) + '%'; b.title = (60 - i) + ' min · ' + n + (n === 1 ? ' cambio' : ' cambios'); bars.appendChild(b); });
+    var rec = clear('recent');
+    if (!d.recent.length) empty(rec, 'Aún no hay cambios');
+    d.recent.forEach(function (e) {
+      var r = el('div', 'e'); r.appendChild(el('time', null, ago(e.agoSec)));
+      var m = el('div'); m.appendChild(el('div', 'song', e.title || '—')); m.appendChild(el('div', 'who' + (e.account ? ' acct' : ''), (e.account || e.tag) + (e.artist ? ' · ' + e.artist : ''))); r.appendChild(m);
+      r.appendChild(e.listenedPct == null ? chip('en curso') : chip(e.skipped ? '⏭ saltada' : e.listenedPct + '%', e.skipped ? 'bad' : e.listenedPct >= 70 ? 'good' : 'mid'));
+      rec.appendChild(r);
+    });
+    var h = d.health, hl = clear('health'), y = h.sources && h.sources.ytm;
+    hl.appendChild(chip(y && y.parkedForSec > 0 ? 'YouTube: en pausa ' + y.parkedForSec + ' s' : 'YouTube: ok', y && y.parkedForSec > 0 ? 'bad' : 'good'));
+    hl.appendChild(chip('fallos totales: ' + (y ? y.totalFailures : 0), y && y.totalFailures ? 'mid' : 'good'));
+    hl.appendChild(chip('memoria ' + h.rssMb + ' MB')); hl.appendChild(chip('encendido ' + ago(h.uptimeSec)));
+    hl.appendChild(chip('streams abiertos: ' + h.open));
   }
   function poll() {
     if (!user || document.visibilityState === 'hidden') return;
     user.getIdToken().then(function (tok) { return fetch('/api/music/admin/live', { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' }); })
       .then(function (r) { if (r.status === 403) throw new Error('Tu cuenta no es de administrador.'); if (r.status === 401) throw new Error('Sesión no válida. Entra de nuevo.'); if (!r.ok) throw new Error('Error ' + r.status); return r.json(); })
-      .then(function (d) { $('msg').textContent = ''; $('gate').hidden = true; $('app').hidden = false; render(d); })
-      .catch(function (e) { $('app').hidden = true; $('gate').hidden = false; $('msg').className = 'note err'; $('msg').textContent = e.message || 'No se pudo cargar.'; });
+      .then(function (d) { $('msg').textContent = ''; $('gate').hidden = true; $('app').hidden = false; render(d); $('dot').className = 'dot'; $('upd').textContent = 'en vivo · ' + new Date().toLocaleTimeString(); })
+      .catch(function (e) { $('dot').className = 'dot off'; $('upd').textContent = 'sin conexión'; if ($('app').hidden) { $('gate').hidden = false; $('msg').className = 'note err'; $('msg').textContent = e.message || 'No se pudo cargar.'; } });
   }
   firebase.auth().onAuthStateChanged(function (u) {
     user = u; $('out').hidden = !u; $('who').textContent = u ? (u.email || '') : '';

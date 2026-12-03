@@ -1268,7 +1268,7 @@ export async function musicRoutes(fastify: FastifyInstance) {
     reply.header("Cache-Control", "no-store");
     const b = (req.body ?? {}) as Record<string, unknown>;
     const who = await claimsOf(req);
-    presence.beat({ sid: String(b.sid ?? ""), id: String(b.id ?? ""), title: String(b.title ?? ""), artist: String(b.artist ?? ""), playing: b.playing === true }, who);
+    presence.beat({ sid: String(b.sid ?? ""), id: String(b.id ?? ""), title: String(b.title ?? ""), artist: String(b.artist ?? ""), playing: b.playing === true, pos: Number(b.pos), dur: Number(b.dur) }, who);
     return reply.code(204).send();
   });
   fastify.get("/api/music/admin/live", perMinute(60), async (req, reply) => {
