@@ -558,7 +558,9 @@
         // typing here must not reach the game (it listens for keys on the window/document)
         ["keydown", "keyup", "keypress"].forEach(function (t) { panel.addEventListener(t, function (e) { e.stopPropagation(); if (t === "keydown" && e.key === "Escape") toggle(false); if (t === "keydown" && e.key === "Enter" && !e.shiftKey && e.target === ta) { e.preventDefault(); ask(); } }); });
         var busy = false;
-        function toggle(on) { panel.hidden = on === undefined ? !panel.hidden : !on; if (!panel.hidden) ta.focus(); }
+        // display:flex del panel gana sobre el atributo hidden, así que el estado visible se maneja con style.display
+        function toggle(on) { panel.hidden = on === undefined ? !panel.hidden : !on; panel.style.display = panel.hidden ? "none" : "flex"; if (!panel.hidden) ta.focus(); }
+        panel.style.display = "none";
         function ask() {
           var q = ta.value.replace(/\s+/g, " ").trim();
           if (busy || q.length < 2) return;
