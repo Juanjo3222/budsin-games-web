@@ -104,3 +104,31 @@ test("Newgrounds song with an unexpected link or a missing song is not fetched",
   expect((await gdProxy(req("https://www.newgrounds.com/audio/download/77", { method: "GET" }), "ip-song3", f)).status).toBe(404);
   expect(hosts).toEqual(["www.boomlings.com"]);
 });
+
+test("song streams with content-length and identity encoding, and the cache still fills", async () => {
+  songCache.set("seed", new Uint8Array(1), "audio/mpeg");
+  const bin = new Uint8Array(300_000).map((_, i) => i % 251);
+  const f = (async (u: URL) => {
+    if (u.hostname === "www.boomlings.com") return new Response(INFO("https://audio.ngfiles.com/9000/55_Song.mp3?f1"), { status: 200 });
+    return new Response(bin, { status: 200, headers: { "content-type": "audio/mpeg", "content-length": String(bin.length) } });
+  }) as never;
+  const u = "https://www.newgrounds.com/audio/download/55";
+  const r = await gdProxy(req(u, { method: "GET" }), "ip-stream1", f);
+  expect(r.headers.get("content-encoding")).toBe("identity"); expect(r.headers.get("content-length")).toBe(String(bin.length));
+  expect(new Uint8Array(await r.arrayBuffer())).toEqual(bin);
+  await new Promise((res) => setTimeout(res, 20));
+  const r2 = await gdProxy(req(u, { method: "GET" }), "ip-stream2", (async () => { throw new Error("no debe llamar"); }) as never);
+  expect(r2.status).toBe(200); expect(new Uint8Array(await r2.arrayBuffer())).toEqual(bin);
+});
+
+test("an aborted stream frees the song slot", async () => {
+  const f = (async (u: URL) => {
+    if (u.hostname === "www.boomlings.com") return new Response(INFO("https://audio.ngfiles.com/9000/66_Song.mp3?f1"), { status: 200 });
+    return new Response(new Uint8Array(500_000), { status: 200, headers: { "content-type": "audio/mpeg", "content-length": "500000" } });
+  }) as never;
+  for (let i = 0; i < 6; i++) {
+    const r = await gdProxy(req(`https://www.newgrounds.com/audio/download/${700 + i}`, { method: "GET" }), `ip-abort${i}`, f);
+    expect(r.status).toBe(200);
+    await r.body!.cancel();   // el alumno cerró la pestaña a medias
+  }
+});

@@ -101,6 +101,13 @@ export class SongCache {
 }
 export const songCache = new SongCache();
 
+/** Cabeceras de un archivo de audio. `content-encoding: identity` evita que Caddy lo comprima con gzip (inútil con mp3, gasta CPU y retrasa el primer byte). */
+function fileHeaders(cors: Record<string, string>, type: string, length?: number): Record<string, string> {
+  const h: Record<string, string> = { ...cors, "content-type": type, "content-encoding": "identity", "cache-control": "no-store" };
+  if (length !== undefined) h["content-length"] = String(length);
+  return h;
+}
+
 export function corsHeaders(origin: string | null): Record<string, string> {
   const h: Record<string, string> = { Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
   if (origin && ORIGIN_RE.test(origin)) h["Access-Control-Allow-Origin"] = origin;
@@ -134,27 +141,51 @@ export async function gdProxy(req: Request, who: string, fetchImpl: typeof fetch
   if (limiter.inflight >= MAX_INFLIGHT) return err(503, "busy");
   if (songId) {
     const hit = songCache.get(songId);
-    if (hit) return new Response(hit.b, { status: 200, headers: { ...cors, "content-type": hit.type, "cache-control": "no-store" } });
+    if (hit) return new Response(hit.b, { status: 200, headers: fileHeaders(cors, hit.type, hit.b.length) });
     if (songsInflight >= MAX_SONGS_INFLIGHT) return err(503, "busy");
     songsInflight++;
     limiter.inflight++;
+    let handedOff = false;   // si la respuesta va en streaming, el contador se libera al terminar el stream
     try {
       const info = await fetchImpl(new URL("https://www.boomlings.com/database/getGJSongInfo.php"), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "" }, body: `secret=Wmfd2893gb7&songID=${songId}`, signal: AbortSignal.timeout(10_000), redirect: "manual" });
       const file = info.ok ? songUrlFromInfo((await info.text()).slice(0, 8192)) : null;
       if (!file) return err(404, "song not available");
-      const up = await fetchImpl(file, { method: "GET", headers: { "User-Agent": "BudsinGD/1.0" }, signal: AbortSignal.timeout(25_000), redirect: "manual" });
+      const up = await fetchImpl(file, { method: "GET", headers: { "User-Agent": "BudsinGD/1.0" }, signal: AbortSignal.timeout(90_000), redirect: "manual" });
       if (!up.ok) return err(up.status >= 400 && up.status < 600 ? up.status : 502, "upstream status");
       const type = up.headers.get("content-type") ?? "";
       if (!/^audio\//i.test(type)) return err(502, "unexpected type");
+      const len = Number(up.headers.get("content-length"));
+      if (up.body && Number.isFinite(len) && len > 0 && len <= MAX_FILE) {
+        // Streaming: el alumno empieza a recibir mientras aún baja de Newgrounds (antes se esperaba al archivo entero).
+        const reader = up.body.getReader();
+        const chunks: Uint8Array[] = []; let n = 0; let released = false;
+        const release = () => { if (!released) { released = true; songsInflight--; limiter.inflight--; } };
+        handedOff = true;
+        const stream = new ReadableStream<Uint8Array>({
+          async pull(ctrl) {
+            try {
+              const { done, value } = await reader.read();
+              if (done) {
+                if (n === len) { const all = new Uint8Array(n); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; } songCache.set(songId, all, type); }
+                ctrl.close(); release(); return;
+              }
+              n += value.length;
+              if (n > len || n > MAX_FILE) { ctrl.error(new Error("too big")); reader.cancel().catch(() => {}); release(); return; }
+              chunks.push(value); ctrl.enqueue(value);
+            } catch (e) { ctrl.error(e); release(); }
+          },
+          cancel() { reader.cancel().catch(() => {}); release(); },
+        });
+        return new Response(stream, { status: 200, headers: fileHeaders(cors, type, len) });
+      }
       const bytes = await readCapped(up, MAX_FILE);
       if (!bytes) return err(502, "file too big");
       songCache.set(songId, bytes, type);
-      return new Response(bytes, { status: 200, headers: { ...cors, "content-type": type, "cache-control": "no-store" } });
+      return new Response(bytes, { status: 200, headers: fileHeaders(cors, type, bytes.length) });
     } catch {
       return err(502, "upstream failed");
     } finally {
-      songsInflight--;
-      limiter.inflight--;
+      if (!handedOff) { songsInflight--; limiter.inflight--; }
     }
   }
   if (req.method === "GET" && target) {
@@ -166,7 +197,7 @@ export async function gdProxy(req: Request, who: string, fetchImpl: typeof fetch
       if (!FILE_TYPES.test(type)) return err(502, "unexpected type");
       const bytes = await readCapped(up, MAX_FILE);
       if (!bytes) return err(502, "file too big");
-      return new Response(bytes, { status: 200, headers: { ...cors, "content-type": type, "cache-control": "no-store" } });
+      return new Response(bytes, { status: 200, headers: fileHeaders(cors, type, bytes.length) });
     } catch {
       return err(502, "upstream failed");
     } finally {
