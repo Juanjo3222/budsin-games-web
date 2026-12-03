@@ -2319,6 +2319,20 @@ function sendBeat() {
 }
 ['playing', 'pause'].forEach(function (ev) { audio.addEventListener(ev, function () { setTimeout(sendBeat, 400); }); });
 setInterval(sendBeat, 30000);
+/* Autoactualización: si la página cambió en el servidor, recarga sola cuando no suena nada (si suena, espera a que se pause: recargar
+ * a mitad de canción la cortaría y el navegador no deja reanudarla solo). El estado (cola, posición) ya se restaura al abrir. */
+var verSeen = null, verPending = false;
+function verStamp(r) { return (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || ''); }
+function verApply() { if (!verPending) return; if (audio.paused || !cur()) { try { toast('Hay una versión nueva · actualizando…'); } catch (e) {} setTimeout(function () { if (audio.paused || !cur()) location.reload(); }, 3000); } }
+function verCheck() {
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    if (!r.ok) return; var v = verStamp(r); if (v === '|') return;
+    if (verSeen === null) { verSeen = v; return; }
+    if (v !== verSeen) { verPending = true; verApply(); }
+  }).catch(function () {});
+}
+audio.addEventListener('pause', function () { setTimeout(verApply, 4000); });
+setTimeout(verCheck, 20000); setInterval(verCheck, 300000);
 audio.addEventListener('timeupdate', function () { djPreempt(); });
 audio.addEventListener('timeupdate', function () { npvTick(false); fsvTick(false); fsvSync(); });
 audio.addEventListener('durationchange', updateSeek);
