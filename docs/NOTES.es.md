@@ -628,3 +628,7 @@ Contenido de terceros: pertenece a sus creadores (Nacho Collective); si lo piden
 - **Acceso**: `GET /api/music/admin/live` verifica el token de Firebase (`lib/firebaseAuth.ts`, copia del verificador del chat) y exige que el correo esté verificado y figure en `MUSIC_ADMIN_EMAILS` (`/etc/budsin-music.env`). Sin token o con otro correo: 401/403 y ningún dato.
 - Excepción y límites: `docs/EXCEPCIONES.md`. Pendiente: avisar en la política de privacidad.
 - **Posición y «saltadas» (3-dic-2026)**: el latido incluye `pos` y `dur` (segundos). Al cambiar de canción se calcula cuánto de la anterior se oyó; menos del 30 % cuenta como «saltada». El panel muestra el % medio escuchado, el % de saltadas, una barra de progreso por oyente y el % de cada cambio. Rediseño del panel con tarjetas, chips de color y gráfica por minuto.
+
+## Proxy de Geometry Dash (3-dic-2026)
+- `server/data/app/lib/gdProxy.ts`, ruta `POST /api/data/gd?url=<URL de RobTop codificada>`. Mismo formato que los proxies del autor (`base + encodeURIComponent(url)`), así que el port no necesita más cambios que añadir la base a `__gdProxyBases` y `__gdAccountProxyBases`; eso lo hace `app/scripts/gd-sync.py` (constante `OWN_PROXY`).
+- Reglas y límites: `docs/EXCEPCIONES.md`. Pruebas: `server/data/app/lib/gdProxy.test.ts`.

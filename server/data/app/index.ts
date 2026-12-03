@@ -1,8 +1,9 @@
 // Budsin Data: datos pequeños del sitio en SQLite, para no depender de las cuotas de Firestore.
-// Fase 1: contadores de popularidad. Escucha solo en 127.0.0.1; Caddy reenvía /api/data/*.
+// Fase 1: contadores de popularidad. Además, /api/data/gd: proxy del servidor de Geometry Dash (ver lib/gdProxy.ts). Escucha solo en 127.0.0.1; Caddy reenvía /api/data/*.
 import path from "node:path";
 import { mkdirSync } from "node:fs";
 import { PopularityDb } from "./lib/popularity";
+import { gdProxy } from "./lib/gdProxy";
 
 const port = Number(process.env.DATA_PORT) || 3106;
 const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "data");
@@ -19,6 +20,7 @@ function visitor(req: Request, ip: string | undefined): string {
 
 export function handler(req: Request, ip?: string): Response | Promise<Response> {
   const url = new URL(req.url);
+  if (url.pathname === "/api/data/gd") return gdProxy(req, visitor(req, ip));
   if (url.pathname === "/api/data/health") return json({ ok: true, games: Object.keys(pop.ranking().map).length });
   if (url.pathname === "/api/data/popularity" && req.method === "GET") {
     const r = pop.ranking();

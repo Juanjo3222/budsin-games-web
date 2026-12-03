@@ -30,6 +30,7 @@ GTM_BODY = """<!-- Google Tag Manager (noscript) -->
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 """
+OWN_PROXY = "https://games.budsin.dev/api/data/gd?url="
 HOTKEY = '<script async src="https://games.budsin.dev/classroom-hotkey.js"></script>\n'
 
 
@@ -46,6 +47,12 @@ def patch(html):
         sys.exit(f"No se pudo aplicar el ajuste «favicon»: se esperaba 1 <link rel=\"icon\"> y hay {len(icons)}. Revisar a mano.")
     html = html.replace(icons[0], '<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">')
     once("if (!('serviceWorker' in navigator)) return;", "return; /* Budsin: sin service worker propio (el portal ya tiene el suyo en «/») */", "service worker")
+    # Proxy propio del servidor de RobTop (Budsin Data, /api/data/gd): las redes de colegio bloquean los *.workers.dev del autor.
+    # Va PRIMERO en las dos listas (niveles y cuentas); los del autor quedan de respaldo.
+    once('window.__gdProxyBases=(function(){var d=["https://boomlings.ale7208.workers.dev/?url=",',
+         'window.__gdProxyBases=(function(){var d=["' + OWN_PROXY + '","https://boomlings.ale7208.workers.dev/?url=",', "proxy propio (niveles)")
+    once('window.__gdAccountProxyBases=["https://boomlings.ale7208.workers.dev/?url=",',
+         'window.__gdAccountProxyBases=["' + OWN_PROXY + '","https://boomlings.ale7208.workers.dev/?url=",', "proxy propio (cuentas)")
     once("<body>", "<body>\n" + GTM_BODY, "noscript GTM")
     once("</body>", HOTKEY + "</body>", "classroom-hotkey")
     return html
