@@ -579,6 +579,38 @@
     } catch (e) {}
   }
 
+  // Autoactualización de las páginas del sitio (portal, ajustes, admin): si la página cambió en el servidor, recarga sola en un
+  // momento seguro (pestaña oculta, o sin actividad 3 min), nunca con el disfraz abierto ni escribiendo. Los juegos NO se recargan
+  // (se perdería la partida) y Música y Chat tienen su propia lógica.
+  function ensureAutoUpdate() {
+    try {
+      if (window.top !== window) return;
+      var path = location.pathname;
+      if (!(/^\/(index\.html)?$/.test(path) || /^\/(admin|settings)\.html$/.test(path))) return;
+      if (!/(^|\.)budsin\.dev$/.test(location.hostname) && location.hostname !== "localhost") return;
+      var seen = null, pending = false, lastAct = Date.now();
+      var stamp = function (r) { return (r.headers.get("etag") || "") + "|" + (r.headers.get("last-modified") || ""); };
+      var typing = function () { var a = document.activeElement; return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable); };
+      var safe = function () { return pending && !isOpen() && !typing() && (document.hidden || Date.now() - lastAct > 180000); };
+      var go = function () {
+        if (!safe()) return;
+        try { var t = Number(sessionStorage.getItem("bud_upd") || 0); if (Date.now() - t < 300000) return; sessionStorage.setItem("bud_upd", String(Date.now())); } catch (e) {}
+        location.reload();
+      };
+      var check = function () {
+        fetch(path, { method: "HEAD", cache: "no-store" }).then(function (r) {
+          if (!r.ok) return; var v = stamp(r); if (v === "|") return;
+          if (seen === null) { seen = v; return; }
+          if (v !== seen) { pending = true; go(); }
+        }).catch(function () {});
+      };
+      ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+      document.addEventListener("visibilitychange", go);
+      setInterval(go, 30000);
+      setTimeout(check, 30000); setInterval(check, 600000);
+    } catch (e) {}
+  }
+
   // ───────────────────────────── arranque ─────────────────────────────
   window.addEventListener("keydown", onKeydown, true);
   window.addEventListener("focus", syncFocusLoop, true);
@@ -610,6 +642,7 @@
     ensureMusicMenu();
     ensureChatButton();
     ensureAiButton();
+    ensureAutoUpdate();
     bindAllIframes();
     startActivityListeners();
   }
