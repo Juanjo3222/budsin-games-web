@@ -9,12 +9,12 @@ export const PER_MINUTE = 120;
 export const MAX_INFLIGHT = 25;
 export const ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)*budsin\.dev$/;
 
-/** Devuelve la URL de RobTop si el destino está permitido; si no, null. */
+/** Devuelve la URL de RobTop si el destino está permitido; si no, null. El juego a veces pide http://: se sube a https. */
 export function gdTarget(raw: string | null): URL | null {
   if (!raw || raw.length > 300) return null;
   let u: URL;
   try { u = new URL(raw); } catch { return null; }
-  if (u.protocol !== "https:" || u.port || u.username || u.password || u.hash) return null;
+  if ((u.protocol !== "https:" && u.protocol !== "http:") || u.port || u.username || u.password || u.hash) return null;
   if (!GD_HOSTS.has(u.hostname) || !GD_PATH_RE.test(u.pathname)) return null;
   return new URL(`https://www.boomlings.com${u.pathname}${u.search}`);
 }

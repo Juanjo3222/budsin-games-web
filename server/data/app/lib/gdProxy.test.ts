@@ -6,7 +6,9 @@ test("only boomlings /database/*.php over https is allowed", () => {
   expect(gdTarget(T("getGJLevels21.php"))?.href).toBe(T("getGJLevels21.php"));
   expect(gdTarget(T("accounts/loginGJAccount.php"))).not.toBeNull();
   expect(gdTarget("https://boomlings.com/database/x.php")?.hostname).toBe("www.boomlings.com");
-  for (const bad of ["http://www.boomlings.com/database/x.php", "https://evil.com/database/x.php", "https://www.boomlings.com.evil.com/database/x.php",
+  expect(gdTarget("http://www.boomlings.com/database/getGJLevels21.php")?.href).toBe(T("getGJLevels21.php"));   // http se sube a https
+  expect(gdTarget("http://evil.com/database/x.php")).toBeNull();
+  for (const bad of ["ftp://www.boomlings.com/database/x.php", "https://evil.com/database/x.php", "https://www.boomlings.com.evil.com/database/x.php",
     "https://www.boomlings.com/other/x.php", "https://www.boomlings.com/database/../x.php", "https://www.boomlings.com:8080/database/x.php",
     "https://user:pw@www.boomlings.com/database/x.php", "https://www.boomlings.com/database/x.html", "https://127.0.0.1/database/x.php", "", "not a url"])
     expect(gdTarget(bad)).toBeNull();
