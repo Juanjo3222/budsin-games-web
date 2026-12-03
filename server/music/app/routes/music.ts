@@ -2,6 +2,8 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createReadStream, promises as fsp } from "node:fs";
 import { tidalApi, tidalPlaylistTracks, tidalSearchTracks } from "../lib/tidal";
 import { proxyUpstreamRanged } from "../lib/rangeProxy";
+import { googleKeyProvider, verifyFirebaseToken, type Claims } from "../lib/firebaseAuth";
+import { presence, adminEmails } from "../lib/presence";
 import musicSources from "../config/music-sources.json";
 import {
   isYtmVideoId,
@@ -1254,6 +1256,28 @@ export async function musicRoutes(fastify: FastifyInstance) {
 
   // "DJ Juanjo": whether the AI commentary is available, and the line for one transition. The browser falls back to
   // its own templates on any non-200 answer (503 = off, 429 = today's budget is spent, 502 = the gateway failed).
+  // Panel admin (ver docs/EXCEPCIONES.md, 3-dic-2026): latido de escucha y vista en vivo. Todo en memoria, 24 h.
+  const fbKeys = googleKeyProvider();
+  const FB_PROJECT = process.env.FIREBASE_PROJECT_ID || "juanjo-games";
+  const bearer = (req: FastifyRequest) => /^Bearer (\S+)$/.exec(String(req.headers.authorization ?? ""))?.[1] ?? "";
+  const claimsOf = async (req: FastifyRequest): Promise<Claims | null> => {
+    const tok = bearer(req);
+    return tok ? verifyFirebaseToken(tok, FB_PROJECT, fbKeys) : null;
+  };
+  fastify.post("/api/music/presence", { ...perMinute(180), bodyLimit: 1024 }, async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const who = await claimsOf(req);
+    presence.beat({ sid: String(b.sid ?? ""), id: String(b.id ?? ""), title: String(b.title ?? ""), artist: String(b.artist ?? ""), playing: b.playing === true }, who);
+    return reply.code(204).send();
+  });
+  fastify.get("/api/music/admin/live", perMinute(60), async (req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    const who = await claimsOf(req);
+    if (!who) return reply.code(401).send({ error: "sign in" });
+    if (!who.emailVerified || !adminEmails().has(who.email)) return reply.code(403).send({ error: "not an admin" });
+    return { ...presence.snapshot(), health: { ...musicStats(), uptimeSec: Math.round(process.uptime()), rssMb: Math.round(process.memoryUsage().rss / 1048576) } };
+  });
   fastify.get("/api/music/dj/status", perMinute(60), async (_req, reply) => {
     reply.header("cache-control", "public, max-age=60");
     return reply.send({ ai: djAvailable() });

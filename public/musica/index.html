@@ -2307,6 +2307,18 @@ audio.addEventListener('stalled', function () { if (cur() && !audio.paused && au
 audio.addEventListener('play', syncPlayBtn);
 audio.addEventListener('pause', syncPlayBtn);
 audio.addEventListener('timeupdate', updateSeek);
+/* Latido de escucha para el panel de administración (ver docs/EXCEPCIONES.md, 3-dic-2026): canción actual, si suena, y la cuenta si
+ * iniciaste sesión. Nunca la IP. Solo en memoria del servidor, 24 h. */
+var beatSid = (function () { try { var v = sessionStorage.getItem('bm_sid'); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return (b % 36).toString(36); }).join(''); sessionStorage.setItem('bm_sid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 14); } })();
+function sendBeat() {
+  var tr = cur(); if (!tr || document.visibilityState === 'hidden' && audio.paused) return;
+  var body = JSON.stringify({ sid: beatSid, id: String(tr.id || ''), title: tr.title || '', artist: tr.artist || '', playing: !audio.paused });
+  var go = function (tok) { var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok; fetch('/api/music/presence', { method: 'POST', headers: h, body: body, keepalive: true }).catch(function () {}); };
+  var u = typeof cloud !== 'undefined' && cloud && cloud.user;
+  if (u && u.getIdToken) u.getIdToken().then(go, function () { go(''); }); else go('');
+}
+['playing', 'pause'].forEach(function (ev) { audio.addEventListener(ev, function () { setTimeout(sendBeat, 400); }); });
+setInterval(sendBeat, 30000);
 audio.addEventListener('timeupdate', function () { djPreempt(); });
 audio.addEventListener('timeupdate', function () { npvTick(false); fsvTick(false); fsvSync(); });
 audio.addEventListener('durationchange', updateSeek);

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WKVW2STJ');</script>
+<!-- End Google Tag Manager -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866089236522641" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Budsin Music · Panel admin</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0d12;color:#e8eaf0}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #1d222c;position:sticky;top:0;background:#0b0d12;z-index:2}
+h1{font-size:16px;margin:0;flex:1}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:#ef4444;color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:#1d222c}
+main{padding:16px 18px;display:grid;gap:14px;max-width:1200px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card,.panel{background:#121620;border:1px solid #1d222c;border-radius:14px;padding:12px 14px}
+.card b{display:block;font-size:26px}
+.card span{opacity:.65;font-size:12px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:0 0 8px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #1a1f29;vertical-align:top;overflow-wrap:anywhere}
+th{opacity:.55;font-weight:600;font-size:12px}
+.acct{color:#fbbf24}.anon{opacity:.75}.pause{opacity:.5}
+.bars{display:flex;align-items:flex-end;gap:2px;height:70px}
+.bars i{flex:1;background:#ef4444;min-height:2px;border-radius:2px 2px 0 0}
+.note{font-size:12px;opacity:.6}
+.err{color:#fca5a5}
+#gate{text-align:center;padding:60px 20px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WKVW2STJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<header><h1>🎧 Budsin Music · Panel admin</h1><span id="who" class="note"></span><button id="out" class="ghost" hidden>Salir</button></header>
+<div id="gate"><p>Solo para administradores.</p><button id="in">Entrar con Google</button><p id="msg" class="note"></p></div>
+<main id="app" hidden>
+  <div class="cards">
+    <div class="card"><b id="cL">–</b><span>escuchando ahora</span></div>
+    <div class="card"><b id="cP">–</b><span>con música sonando</span></div>
+    <div class="card"><b id="cA">–</b><span>con cuenta</span></div>
+    <div class="card"><b id="c24">–</b><span>sesiones en 24 h</span></div>
+    <div class="card"><b id="cH">–</b><span>streams abiertos</span></div>
+  </div>
+  <div class="panel"><h2>Canciones por minuto (última hora)</h2><div class="bars" id="bars"></div><div class="note">izquierda = hace 60 min · derecha = ahora</div></div>
+  <div class="cols">
+    <div class="panel"><h2>Ahora mismo</h2><table><thead><tr><th>Quién</th><th>Canción</th><th>Desde</th></tr></thead><tbody id="live"></tbody></table></div>
+    <div class="panel"><h2>Más pedidas (1 h)</h2><table><tbody id="top"></tbody></table></div>
+  </div>
+  <div class="panel"><h2>Últimos cambios de canción</h2><table><thead><tr><th>Hace</th><th>Quién</th><th>Canción</th></tr></thead><tbody id="recent"></tbody></table></div>
+  <div class="panel"><h2>Salud</h2><div id="health" class="note"></div></div>
+  <p class="note">Datos solo en memoria del servidor, se borran a las 24 h o al reiniciar. Sin IP. Ver docs/EXCEPCIONES.md.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  firebase.initializeApp({ apiKey: "AIzaSyCBN77CtgH-J5NYWhVyW6p1jldXdxbok-U", authDomain: "juanjo-games.firebaseapp.com", projectId: "juanjo-games", appId: "1:927529249414:web:410a686dc7f0da25ec3f07" });
+  var timer = null, user = null;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function row(tb, cells) { var tr = el('tr'); cells.forEach(function (c) { var td = el('td'); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); }
+  function who(tag, acct) { return acct ? el('span', 'acct', acct.email ? (acct.name ? acct.name + ' · ' : '') + acct.email : String(acct)) : el('span', 'anon', tag); }
+  function ago(s) { return s < 90 ? s + ' s' : Math.round(s / 60) + ' min'; }
+  function fill(id, rows) { var tb = $(id); tb.textContent = ''; rows.forEach(function (r) { row(tb, r); }); if (!rows.length) row(tb, ['—']); }
+  function render(d) {
+    $('cL').textContent = d.listeners; $('cP').textContent = d.playing; $('cA').textContent = d.signedIn; $('c24').textContent = d.sessions24h; $('cH').textContent = d.health.open;
+    var max = Math.max.apply(null, d.perMinute.concat(1)), bars = $('bars'); bars.textContent = '';
+    d.perMinute.forEach(function (n, i) { var b = el('i'); b.style.height = Math.round(n / max * 100) + '%'; b.title = (60 - i) + ' min: ' + n; bars.appendChild(b); });
+    fill('live', d.live.map(function (s) { var song = el('span', s.playing ? '' : 'pause', (s.playing ? '' : '⏸ ') + (s.title || '—') + (s.artist ? ' — ' + s.artist : '')); return [who(s.tag, s.account), song, ago(s.sinceSec)]; }));
+    fill('top', d.top.map(function (t) { return [t.plays + '×', t.title + (t.artist ? ' — ' + t.artist : '')]; }));
+    fill('recent', d.recent.map(function (e) { return [ago(e.agoSec), who(e.tag, e.account ? { email: e.account } : null), e.title + (e.artist ? ' — ' + e.artist : '')]; }));
+    var h = d.health, srcs = h.sources ? JSON.stringify(h.sources) : '';
+    $('health').textContent = 'streams: ' + h.open + ' abiertos, ' + h.started + ' iniciados, ' + h.finished + ' terminados · memoria ' + h.rssMb + ' MB · encendido ' + Math.round(h.uptimeSec / 60) + ' min' + (srcs ? ' · fuentes: ' + srcs : '');
+  }
+  function poll() {
+    if (!user || document.visibilityState === 'hidden') return;
+    user.getIdToken().then(function (tok) { return fetch('/api/music/admin/live', { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' }); })
+      .then(function (r) { if (r.status === 403) throw new Error('Tu cuenta no es de administrador.'); if (r.status === 401) throw new Error('Sesión no válida. Entra de nuevo.'); if (!r.ok) throw new Error('Error ' + r.status); return r.json(); })
+      .then(function (d) { $('msg').textContent = ''; $('gate').hidden = true; $('app').hidden = false; render(d); })
+      .catch(function (e) { $('app').hidden = true; $('gate').hidden = false; $('msg').className = 'note err'; $('msg').textContent = e.message || 'No se pudo cargar.'; });
+  }
+  firebase.auth().onAuthStateChanged(function (u) {
+    user = u; $('out').hidden = !u; $('who').textContent = u ? (u.email || '') : '';
+    clearInterval(timer);
+    if (u) { poll(); timer = setInterval(poll, 5000); } else { $('app').hidden = true; $('gate').hidden = false; }
+  });
+  $('in').onclick = function () { firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) { $('msg').textContent = e.message; }); };
+  $('out').onclick = function () { firebase.auth().signOut(); };
+  document.addEventListener('visibilitychange', poll);
+})();
+</script>
+<script src="https://games.budsin.dev/classroom-hotkey.js"></script>
+</body>
+</html>
