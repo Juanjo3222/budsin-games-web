@@ -25,6 +25,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   #bar a{color:#d7c9a7;text-decoration:none}
   #bar a:hover{text-decoration:underline}
   #game{position:fixed;inset:0 0 30px 0;width:100%;height:calc(100% - 30px);border:0;background:#000}
+  #load{position:fixed;inset:0 0 30px 0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1016 url(https://games.budsin.dev/portadas/webcraft.webp) center/cover no-repeat;text-align:center;padding:20px;transition:opacity .4s}
+  #load::before{content:"";position:absolute;inset:0;background:rgba(5,8,12,.72)}
+  #load>*{position:relative}
+  #load h1{margin:0;font-size:22px}
+  #load p{margin:0;max-width:440px;font-size:14px;color:#b9c6d6}
+  #track{width:min(360px,80vw);height:10px;border-radius:6px;background:#1c2836;overflow:hidden}
+  #fill{height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,#4fd1c5,#7c9cff);animation:slide 1.4s ease-in-out infinite}
+  @keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+  #load a{display:none;color:#7ee0d6;font-size:14px}
+  #load.slow a{display:inline}
+  #load.done{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -32,11 +43,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WKVW2STJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<iframe id="game" src="https://chiikabu.moe/minecraft/" title="webcraft" allow="fullscreen; autoplay; gamepad; clipboard-write; cross-origin-isolated" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-<div id="bar">
-  <span>Proyecto de terceros de chiikabu, no afiliado a Mojang ni Microsoft · la primera carga pesa ~83 MB · mejor en Chrome/Edge con WebGPU</span>
-  <a href="https://chiikabu.moe/minecraft/" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a>
+<iframe id="game" src="https://games.budsin.dev/webcraft/" title="webcraft" allow="fullscreen; autoplay; gamepad; clipboard-write; cross-origin-isolated" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div id="load" role="status" aria-live="polite">
+  <h1>Cargando webcraft…</h1>
+  <div id="track"><div id="fill"></div></div>
+  <p id="msg">Descargando el juego (~83 MB). La primera vez tarda; las siguientes carga mucho más rápido.</p>
+  <p><span id="sec">0</span> s</p>
+  <a href="https://games.budsin.dev/webcraft/" target="_blank" rel="noopener">¿Tarda demasiado? Ábrelo en una pestaña nueva ↗</a>
 </div>
+<div id="bar">
+  <span>Proyecto de chiikabu (Apache-2.0), copia alojada en Budsin, no afiliado a Mojang ni Microsoft · la primera carga pesa ~83 MB · mejor en Chrome/Edge con WebGPU</span>
+  <a href="https://games.budsin.dev/webcraft/" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a>
+</div>
+<script>
+(function(){
+  var load=document.getElementById('load'),sec=document.getElementById('sec'),msg=document.getElementById('msg'),t=0;
+  var tips=['Descargando el juego (~83 MB). La primera vez tarda; las siguientes carga mucho más rápido.','Sigue descargando… con wifi de colegio puede tardar un par de minutos.','Casi siempre ayuda cerrar otras pestañas pesadas mientras carga.','Si no avanza, prueba Chrome o Edge: es donde mejor funciona.'];
+  var iv=setInterval(function(){
+    t++;sec.textContent=t;
+    msg.textContent=tips[Math.min(tips.length-1,Math.floor(t/20))];
+    if(t>=15)load.classList.add('slow');
+  },1000);
+  document.getElementById('game').addEventListener('load',function(){
+    clearInterval(iv);load.classList.add('done');setTimeout(function(){load.style.display='none'},500);
+  });
+})();
+</script>
 <script src="https://games.budsin.dev/classroom-hotkey.js"></script>
 </body>
 </html>
