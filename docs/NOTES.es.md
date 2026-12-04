@@ -55,6 +55,8 @@ Inspirada en interfaces de consola (como Nintendo Switch), prioriza velocidad, d
 
 ## 🎯 Catálogo completo (40 juegos)
 
+> **4-dic-2026:** se quitó **Footsin** del catálogo (entrada en `games.js`, `public/footsin.html`, que solo redirigía a `footsin.budsin.dev`, y su portada). El subdominio `footsin.budsin.dev` no está en este repo y no se tocó.
+
 | Juego                          | Categoría   |
 | ------------------------------ | ----------- |
 | Escape Road                    | Acción      |

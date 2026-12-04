@@ -108,32 +108,6 @@ export const GAMES = [
     "isNew": false
   },
   {
-    "id": "footsin.html",
-    "name": "footsin",
-    "title": "Footsin",
-    "href": "footsin.html",
-    "cover": "Gemini_Generated_Image_kclm57kclm57kclm.png",
-    "type": "action sports",
-    "category": {
-      "es": "Acción",
-      "en": "Action",
-      "pt": "Ação"
-    },
-    "label": {
-      "es": "Disponible",
-      "en": "Available",
-      "pt": "Disponível"
-    },
-    "desc": {
-      "es": "Ve los mejores partidos de fútbol en Budsin Games",
-      "en": "Watch the best football matches on Budsin Games",
-      "pt": "Veja os melhores jogos de futebol no Budsin Games"
-    },
-    "pro": false,
-    "proRelease": null,
-    "isNew": false
-  },
-  {
     "id": "geometry-dash.html",
     "name": "geometry dash",
     "title": "Geometry Dash - Budsin Dash",
