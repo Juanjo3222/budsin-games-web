@@ -420,7 +420,9 @@
     return el;
   }
   function recoverFocus() { var el = ensureFocusTrap(); try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); } }
-  function isGameIframe(el) { return !!(el && el.tagName && el.tagName.toLowerCase() === "iframe" && el.id !== IDS.FRAME); }
+  // Un iframe del MISMO origen no necesita el truco (bindIframe ya escucha sus teclas) y robarle el foco le quita el teclado al juego.
+  function isSameOriginFrame(el) { try { return !!(el.contentWindow && el.contentWindow.location.href && el.contentDocument); } catch (_) { return false; } }
+  function isGameIframe(el) { return !!(el && el.tagName && el.tagName.toLowerCase() === "iframe" && el.id !== IDS.FRAME && !isSameOriginFrame(el)); }
   function needFocusLoop() { return isGameIframe(fsElement()) || forceFocusFromIframe || isGameIframe(document.activeElement); }
   function stopFocusLoop() { if (focusLoop) { clearInterval(focusLoop); focusLoop = null; } }
   function syncFocusLoop() {
