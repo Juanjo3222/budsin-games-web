@@ -2524,5 +2524,23 @@ export const GAMES = [
     "pro": false,
     "proRelease": null,
     "isNew": true
+  },
+  {
+    "id": "webcraft.html",
+    "name": "webcraft",
+    "title": "webcraft",
+    "href": "webcraft.html",
+    "cover": "portadas/webcraft.webp",
+    "type": "port",
+    "category": {"es": "Port", "en": "Port", "pt": "Port"},
+    "label": {"es": "Prueba", "en": "Test", "pt": "Teste"},
+    "desc": {
+      "es": "Proyecto no oficial de terceros (chiikabu) que recrea un juego de bloques en el navegador. Pesa unos 83 MB, va mejor en Chrome/Edge y no está afiliado a Mojang ni Microsoft.",
+      "en": "Unofficial third-party project (by chiikabu) recreating a block-building game in the browser. About 83 MB, works best in Chrome/Edge, and is not affiliated with Mojang or Microsoft.",
+      "pt": "Projeto não oficial de terceiros (chiikabu) que recria um jogo de blocos no navegador. Pesa cerca de 83 MB, funciona melhor no Chrome/Edge e não é afiliado à Mojang nem à Microsoft."
+    },
+    "pro": false,
+    "proRelease": null,
+    "isNew": true
   }
 ];
