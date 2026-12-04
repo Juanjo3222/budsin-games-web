@@ -2529,7 +2529,7 @@ export const GAMES = [
     "id": "webcraft.html",
     "name": "webcraft",
     "title": "webcraft",
-    "href": "webcraft.html",
+    "href": "webcraft/",
     "cover": "portadas/webcraft.webp",
     "type": "port",
     "category": {"es": "Port", "en": "Port", "pt": "Port"},
