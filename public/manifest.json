@@ -24,7 +24,7 @@
   "icons": [
     {
       "src": "/images.jpeg",
-      "sizes": "241x209",
+      "sizes": "256x256",
       "type": "image/jpeg",
       "purpose": "any"
     },

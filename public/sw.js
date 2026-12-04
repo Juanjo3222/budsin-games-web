@@ -1,6 +1,6 @@
 importScripts("/scram/scramjet.all.js");
 
-const CACHE = "budsin-v3";
+const CACHE = "budsin-v4";
 const PRO_CACHE = "budsin-pro-v2";
 const STATIC = [
   "/",
