@@ -5,6 +5,7 @@ export const GD_HOSTS = new Set(["www.boomlings.com", "boomlings.com"]);
 export const GD_PATH_RE = /^\/database\/(accounts\/)?[A-Za-z0-9_]{1,60}\.php$/;
 export const MAX_BODY = 16 * 1024;
 export const MAX_RESPONSE = 2 * 1024 * 1024;
+export const MAX_LEVEL_RESPONSE = 8 * 1024 * 1024;   // downloadGJLevel22.php: los niveles grandes pasan de 2 MiB y cortados no se pueden leer
 export const MAX_FILE = 25 * 1024 * 1024;   // canciones del CDN de RobTop
 export const CDN_HOST = "geometrydashfiles.b-cdn.net";
 export const CDN_PATH_RE = /^\/[A-Za-z0-9_\-./]{1,120}$/;
@@ -215,8 +216,11 @@ export async function gdProxy(req: Request, who: string, fetchImpl: typeof fetch
   if (!target) return err(400, "target not allowed");
   limiter.inflight++;
   try {
-    const up = await fetchImpl(target, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "" }, body, signal: AbortSignal.timeout(10_000), redirect: "manual" });
-    const text = (await up.text()).slice(0, MAX_RESPONSE);
+    const isLevel = target.pathname.endsWith("/downloadGJLevel22.php");
+    const up = await fetchImpl(target, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "" }, body, signal: AbortSignal.timeout(isLevel ? 25_000 : 10_000), redirect: "manual" });
+    const text = await up.text();
+    // Nunca se recorta en silencio: un nivel o una lista cortados a medias son basura para el juego; mejor un error claro.
+    if (text.length > (isLevel ? MAX_LEVEL_RESPONSE : MAX_RESPONSE)) return err(502, "response too big");
     return new Response(text, { status: up.status >= 200 && up.status < 600 ? up.status : 502, headers: { ...cors, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   } catch {
     return err(502, "upstream failed");

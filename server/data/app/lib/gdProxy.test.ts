@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { gdTarget, cdnTarget, gdProxy, corsHeaders, MAX_BODY, MAX_FILE, ngSongId, songUrlFromInfo, songCache } from "./gdProxy";
+import { gdTarget, cdnTarget, gdProxy, corsHeaders, MAX_BODY, MAX_FILE, MAX_RESPONSE, MAX_LEVEL_RESPONSE, ngSongId, songUrlFromInfo, songCache } from "./gdProxy";
 
 const T = (p: string) => `https://www.boomlings.com/database/${p}`;
 test("only boomlings /database/*.php over https is allowed", () => {
@@ -138,4 +138,18 @@ test("songUrlFromInfo: also accepts RobTop's own song CDN with a strict path, no
   expect(songUrlFromInfo(INFO("https://geometrydashcontent.b-cdn.net/songs/467339.mp3"))?.href).toBe("https://geometrydashcontent.b-cdn.net/songs/467339.mp3");
   expect(songUrlFromInfo(INFO("https://geometrydashcontent.b-cdn.net/songs/12.ogg"))?.hostname).toBe("geometrydashcontent.b-cdn.net");
   for (const bad of ["https://geometrydashcontent.b-cdn.net/other/467339.mp3", "https://geometrydashcontent.b-cdn.net/songs/../x.mp3", "https://geometrydashcontent.b-cdn.net/songs/a.mp3", "https://geometrydashcontent.b-cdn.net/songs/1.html", "https://geometrydashcontent.b-cdn.net:8443/songs/1.mp3", "https://geometrydashcontent.b-cdn.net.evil.com/songs/1.mp3", "https://evil.b-cdn.net/songs/1.mp3"]) expect(songUrlFromInfo(INFO(bad))).toBeNull();
+});
+
+test("big levels (over 2 MiB) arrive whole; nothing is silently truncated; other endpoints keep the 2 MiB cap", async () => {
+  const mk = (n: number) => (async () => new Response("x".repeat(n), { status: 200 })) as unknown as typeof fetch;
+  const post = (path: string) => new Request(`https://games.budsin.dev/api/data/gd?url=${encodeURIComponent(T(path))}`, { method: "POST", body: "levelID=1", headers: { origin: "https://games.budsin.dev" } });
+  const level = await gdProxy(post("downloadGJLevel22.php"), "lvl-a", mk(MAX_RESPONSE + 500_000));
+  expect(level.status).toBe(200);
+  expect((await level.text()).length).toBe(MAX_RESPONSE + 500_000);
+  const huge = await gdProxy(post("downloadGJLevel22.php"), "lvl-b", mk(MAX_LEVEL_RESPONSE + 1));
+  expect(huge.status).toBe(502);
+  const list = await gdProxy(post("getGJLevels21.php"), "lvl-c", mk(MAX_RESPONSE + 1));
+  expect(list.status).toBe(502);
+  const ok = await gdProxy(post("getGJLevels21.php"), "lvl-d", mk(MAX_RESPONSE));
+  expect(ok.status).toBe(200);
 });
