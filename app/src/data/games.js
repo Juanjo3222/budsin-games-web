@@ -2542,5 +2542,41 @@ export const GAMES = [
     "pro": false,
     "proRelease": null,
     "isNew": true
+  },
+  {
+    "id": "r-e-p-o.html",
+    "name": "r.e.p.o",
+    "title": "R.E.P.O",
+    "href": "r-e-p-o.html",
+    "cover": "portadas/r-e-p-o.webp",
+    "type": "port",
+    "category": {"es": "Port", "en": "Port", "pt": "Port"},
+    "label": {"es": "Prueba", "en": "Test", "pt": "Teste"},
+    "desc": {
+      "es": "Juego de terror cooperativo (port web no oficial de terceros). Descarga pesada, unos 370 MB, y sin garantía de multijugador.",
+      "en": "Co-op horror game (unofficial third-party web port). Heavy download, about 370 MB, and multiplayer is not guaranteed.",
+      "pt": "Jogo de terror cooperativo (port web não oficial de terceiros). Download pesado, cerca de 370 MB, e sem garantia de multijogador."
+    },
+    "pro": false,
+    "proRelease": null,
+    "isNew": true
+  },
+  {
+    "id": "project-zomboid.html",
+    "name": "project zomboid",
+    "title": "Project Zomboid (demo técnica)",
+    "href": "project-zomboid.html",
+    "cover": "portadas/project-zomboid.webp",
+    "type": "port",
+    "category": {"es": "Port", "en": "Port", "pt": "Port"},
+    "label": {"es": "Prueba", "en": "Test", "pt": "Teste"},
+    "desc": {
+      "es": "Port web no oficial de terceros de un juego de supervivencia con zombis. Tiene violencia, baja unos 100 MB y puede ir lento en equipos modestos.",
+      "en": "Unofficial third-party web port of a zombie survival game. It has violence, downloads about 100 MB and may run slowly on modest devices.",
+      "pt": "Port web não oficial de terceiros de um jogo de sobrevivência com zumbis. Tem violência, baixa cerca de 100 MB e pode rodar devagar em equipamentos modestos."
+    },
+    "pro": false,
+    "proRelease": null,
+    "isNew": true
   }
 ];

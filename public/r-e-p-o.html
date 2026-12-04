@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WKVW2STJ');</script>
+<!-- End Google Tag Manager -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866089236522641" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="R.E.P.O en Budsin Games: port web no oficial de un juego de terror cooperativo (descarga pesada, unos 370 MB).">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="R.E.P.O | Budsin Games">
+<meta property="og:description" content="Port web no oficial de un juego de terror cooperativo (descarga pesada, unos 370 MB).">
+<meta property="og:image" content="https://games.budsin.dev/portadas/r-e-p-o.webp">
+<meta property="og:url" content="https://games.budsin.dev/r-e-p-o.html">
+<title>R.E.P.O | Budsin Games</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;height:100%;width:100%;background:#14060a;color:#f2e6e6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  #unity-container{width:100%;height:100%;position:fixed;top:0;left:0}
+  #unity-canvas{width:100%;height:100%;background:#231F20;display:block}
+  #unity-loading-bar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+  #unity-logo{width:154px;height:130px;background:url('https://raw.githubusercontent.com/generalbeep/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/repo/TemplateData/unity-logo-dark.png') no-repeat center}
+  #unity-progress-bar-empty{width:141px;height:18px;margin-top:10px;margin-left:6.5px;background:url('https://raw.githubusercontent.com/generalbeep/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/repo/TemplateData/progress-bar-empty-dark.png') no-repeat center}
+  #unity-progress-bar-full{width:0%;height:18px;margin-top:10px;background:url('https://raw.githubusercontent.com/generalbeep/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/repo/TemplateData/progress-bar-full-dark.png') no-repeat center}
+  #unity-warning{position:absolute;left:50%;top:5%;transform:translate(-50%);background:#fff;color:#000;padding:10px;display:none}
+  #bsn-load{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#14060a url(https://games.budsin.dev/portadas/r-e-p-o.webp) center/cover no-repeat}
+  #bsn-load::before{content:"";position:absolute;inset:0;background:rgba(10,3,5,.78)}
+  #bsn-load>*{position:relative}
+  #bsn-load h1{margin:0;font-size:24px}
+  #bsn-load p{margin:0;max-width:460px;font-size:14px;color:#d9b9be}
+  #bsn-track{width:min(380px,80vw);height:12px;border-radius:7px;background:#2a1217;overflow:hidden}
+  #bsn-fill{height:100%;width:0%;border-radius:7px;background:linear-gradient(90deg,#d11a2a,#ff6b78);transition:width .3s}
+  #bsn-pct{font-size:20px;font-weight:700}
+  #bsn-load.done{opacity:0;pointer-events:none;transition:opacity .5s}
+  #bsn-load a{color:#ff9aa4;font-size:14px}
+  #bsn-load .err{color:#ffb4bb}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WKVW2STJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div id="bsn-load" role="status" aria-live="polite">
+  <h1>R.E.P.O</h1>
+  <p>Juego de terror. Port web no oficial de terceros. La primera carga descarga unos <b>370 MB</b>: con wifi lento puede tardar bastante.</p>
+  <div id="bsn-track"><div id="bsn-fill"></div></div>
+  <div id="bsn-pct">0 %</div>
+  <p id="bsn-msg">Preparando la descarga…</p>
+</div>
+<div id="unity-container" class="unity-desktop">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="unity-loading-bar"><div id="unity-logo"></div><div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div></div>
+  <div id="unity-warning"></div>
+</div>
+<script>
+(function(){
+  // Los archivos del juego salen de un fork de genizy/web-port con el commit FIJADO (verificado idéntico al original por hash),
+  // servidos por raw.githubusercontent.com (nodo de Lima, sin el límite de 50 MB de jsDelivr). Ver docs/NOTES.es.md.
+  var RAW="https://raw.githubusercontent.com/generalbeep/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/repo/";
+  var TOTAL=368000000, loaded=0;
+  var $=function(id){return document.getElementById(id)};
+  var canvas=$("unity-canvas"), loadingBar=$("unity-loading-bar"), progressBarFull=$("unity-progress-bar-full"), msg=$("bsn-msg");
+  function update(){
+    var p=Math.min(99,Math.floor(loaded/TOTAL*100));
+    $("bsn-fill").style.width=p+"%"; $("bsn-pct").textContent=p+" %";
+    msg.textContent="Descargando el juego… "+Math.round(loaded/1e6)+" de ~370 MB";
+  }
+  function fail(e){
+    msg.className="err";
+    msg.textContent="No se pudo cargar el juego ("+(e&&e.message?e.message:e)+"). Recarga la página; si sigue igual, prueba con otra red.";
+  }
+  async function fetchPart(url){
+    var last;
+    for(var attempt=0;attempt<3;attempt++){
+      var got=0;
+      try{
+        var r=await fetch(url);
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        var reader=r.body.getReader(), chunks=[];
+        for(;;){ var s=await reader.read(); if(s.done) break; chunks.push(s.value); got+=s.value.length; loaded+=s.value.length; update(); }
+        return new Blob(chunks);
+      }catch(e){ last=e; loaded-=got; update(); }
+    }
+    throw last;
+  }
+  async function merge(base,start,end){
+    var blobs=[]; for(var i=start;i<=end;i++) blobs.push(await fetchPart(RAW+base+".part"+i));
+    return URL.createObjectURL(new Blob(blobs));
+  }
+  Promise.all([ merge("Build/NewestBuild.wasm.gz",1,3), merge("Build/NewestBuild.data.gz",1,16) ])
+  .then(function(urls){
+    $("bsn-fill").style.width="100%"; $("bsn-pct").textContent="100 %"; msg.textContent="Iniciando el juego…";
+    var config={dataUrl:urls[1], frameworkUrl:RAW+"Build/NewestBuild.framework.js.gz", codeUrl:urls[0], streamingAssetsUrl:RAW+"StreamingAssets",
+      companyName:"Stupid Game", productName:"R.E.P.O", productVersion:"0.1"};
+    function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+    resize(); addEventListener("resize",resize);
+    loadingBar.style.display="block";
+    // raw.githubusercontent.com sirve los .js como text/plain + nosniff: el navegador no los ejecuta como script. Se pasan por un Blob.
+    return fetch(RAW+"Build/NewestBuild.loader.js").then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.text(); }).then(function(t){
+      var script=document.createElement("script");
+      script.src=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));
+      script.onload=function(){
+        createUnityInstance(canvas,config,function(p){ progressBarFull.style.width=(100*p)+"%"; }).then(function(){
+          loadingBar.style.display="none"; $("bsn-load").classList.add("done"); setTimeout(function(){ $("bsn-load").style.display="none"; },600);
+        }).catch(fail);
+      };
+      script.onerror=function(){ fail("loader"); };
+      document.body.appendChild(script);
+    });
+  }).catch(fail);
+})();
+</script>
+<script src="https://games.budsin.dev/classroom-hotkey.js"></script>
+</body>
+</html>

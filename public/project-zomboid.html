@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/jpeg" href="https://games.budsin.dev/images.jpeg">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WKVW2STJ');</script>
+<!-- End Google Tag Manager -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2866089236522641" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Project Zomboid (demo técnica pública) en Budsin Games: port web no oficial de terceros de un juego de supervivencia con zombis. Violencia, carga pesada y rendimiento bajo en equipos modestos.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Project Zomboid (demo técnica) | Budsin Games">
+<meta property="og:description" content="Port web no oficial de terceros de un juego de supervivencia con zombis. Violencia y carga pesada.">
+<meta property="og:image" content="https://games.budsin.dev/portadas/project-zomboid.webp">
+<meta property="og:url" content="https://games.budsin.dev/project-zomboid.html">
+<title>Project Zomboid (demo técnica) | Budsin Games</title>
+<link rel="preload" href="https://raw.githubusercontent.com/mtnskye/ProjectZomboidTechDemoPort/550054fde222989e46b862760522e6facc6cab22/work/doppio/listings.json" as="fetch" crossorigin>
+<link rel="preload" href="https://raw.githubusercontent.com/mtnskye/ProjectZomboidTechDemoPort/550054fde222989e46b862760522e6facc6cab22/work/doppio/vendor/java_home/lib/rt.jar" as="fetch" crossorigin>
+<style>
+  body { margin: 0; background: #000; color: #ccc; font: 13px monospace; overflow: hidden; }
+  canvas { display: block; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; image-rendering: auto; }
+  #status { position: fixed; left: 8px; top: 8px; pointer-events: none; white-space: pre; }
+  #hud { position: fixed; left: 8px; top: 8px; display: none; pointer-events: none; white-space: pre; font: 700 15px/1.25 Consolas, monospace; color: #fff;
+         background: rgba(0,0,0,.55); border: 2px solid #e22; padding: 6px 12px; text-shadow: 1px 1px 0 #000; z-index: 10; }
+  #hud .l { display: inline-block; width: 5.2em; } #hud .fps { color: #fff; } #hud .o { color: #f90; }
+  #hud .g { color: #8c3; } #hud .b { color: #4af; } #hud .c { color: #3cc; } #hud .r { color: #f66; } #hud .u { font-size: 11px; opacity: .8; }
+  #bsn-note { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 12px; font: 12px system-ui, sans-serif; color: #d9c7c7; background: rgba(20,6,10,.85); text-align: center; pointer-events: none; transition: opacity .6s }
+  #bsn-note.hide { opacity: 0 }
+  #bsn-intro { position: fixed; left: 50%; top: 42%; transform: translate(-50%,-50%); z-index: 15; max-width: 420px; text-align: center; font: 14px/1.4 system-ui, sans-serif; color: #e8dede; pointer-events: none }
+  #bsn-intro b { font-size: 18px; display: block; margin-bottom: 6px }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WKVW2STJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<canvas id="gameCanvas" tabindex="0"></canvas>
+<div id="status">Cargando…</div>
+<div id="hud"></div>
+<div id="bsn-intro"><b>Project Zomboid (demo técnica)</b>Juego de supervivencia con zombis: tiene violencia. Port no oficial de terceros. Baja unos <b style="display:inline;font-size:14px">100 MB</b> la primera vez y corre un Java dentro del navegador, así que puede ir lento.</div>
+<div id="bsn-note">Port no oficial de terceros (mtnskye) · violencia · rendimiento bajo en equipos modestos</div>
+<script>
+(function (g) {
+  if (typeof g.setImmediate === 'function') return;
+  var q = [], id = 0, mc = new MessageChannel();
+  mc.port1.onmessage = function () {
+    var t = q.shift();
+    if (t && !t.c) t.f.apply(null, t.a);
+    if (q.length) mc.port2.postMessage(0);
+  };
+  g.setImmediate = function (f) {
+    var t = { f: f, a: Array.prototype.slice.call(arguments, 1), c: false, id: ++id };
+    q.push(t);
+    if (q.length === 1) mc.port2.postMessage(0);
+    return t.id;
+  };
+  g.clearImmediate = function (i) { q.forEach(function (t) { if (t.id === i) t.c = true; }); };
+})(window);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/1.0.11/pako.min.js"></script>
+<script>
+(function(){
+  // Los archivos salen de raw.githubusercontent.com (commit fijado de mtnskye/ProjectZomboidTechDemoPort), que sirve JS como
+  // text/plain + nosniff: los scripts del juego se cargan con un Blob. Ver docs/NOTES.es.md.
+  var RAW="https://raw.githubusercontent.com/mtnskye/ProjectZomboidTechDemoPort/550054fde222989e46b862760522e6facc6cab22/"; window.RAW=RAW;
+  function loadBlob(url){
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status+" "+url); return r.text(); }).then(function(t){
+      return new Promise(function(ok,ko){ var s=document.createElement("script"); s.src=URL.createObjectURL(new Blob([t],{type:"text/javascript"})); s.onload=ok; s.onerror=function(){ko(new Error("script "+url))}; document.body.appendChild(s); });
+    });
+  }
+  function inline(code){ var s=document.createElement("script"); s.src=URL.createObjectURL(new Blob([code],{type:"text/javascript"})); return new Promise(function(ok,ko){ s.onload=ok; s.onerror=function(){ko(new Error("inline"))}; document.body.appendChild(s); }); }
+  var HUD="\n// F12 toggles a dev overlay: FPS, frame time, draw stats, JS heap. Counts frames at Renderer.present(), which the game calls once per Display.update().\nvar PZHud = (function () {\n  var el = document.getElementById('hud'), on = false, frames = 0, last = performance.now(), fps = 0, worst = 0, lastFrame = 0, ft = 0;\n  var draws = 0, verts = 0, dDraws = 0, dVerts = 0, hist = [];\n  try { on = localStorage.getItem('pzhud') === '1'; } catch (e) {}\n  function show() { el.style.display = on ? 'block' : 'none'; try { localStorage.setItem('pzhud', on ? '1' : '0'); } catch (e) {} }\n  show();\n  window.addEventListener('keydown', function (e) {\n    if (e.code !== 'F12') return;\n    e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { on = !on; show(); }\n  }, true);\n  window.addEventListener('keyup', function (e) { if (e.code === 'F12') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);\n  function row(cls, label, val, unit) { return '<span class=\"' + cls + ' l\">' + label + '</span><span class=\"o\">' + val + '</span> <span class=\"u\">' + (unit || '') + '</span>\\n'; }\n  function render() {\n    var m = performance.memory, heap = m ? Math.round(m.usedJSHeapSize / 1048576) : null;\n    var avg = hist.length ? hist.reduce(function (a, b) { return a + b; }, 0) / hist.length : 0;\n    el.innerHTML =\n      '<span class=\"g l\">WEBGL</span><span class=\"fps\">' + Math.round(fps) + '</span> <span class=\"u\">FPS</span>\\n' +\n      row('g', 'FRAME', ft.toFixed(1), 'ms') +\n      row('g', 'AVG/MAX', avg.toFixed(1) + ' / ' + worst.toFixed(0), 'ms') +\n      row('b', 'DRAWS', dDraws, 'per frame') +\n      row('b', 'VERTS', dVerts, 'per frame') +\n      (heap !== null ? row('c', 'JS HEAP', heap, 'MB') : '') +\n      row('r', 'CANVAS', (document.getElementById('gameCanvas').width) + 'x' + document.getElementById('gameCanvas').height, '');\n  }\n  return {\n    attach: function (r) {\n      var p = r.present, fb = r.flushBatch;\n      r.flushBatch = function () { if (this.nv) { draws++; verts += this.nv; } return fb.apply(this, arguments); };\n      r.present = function () {\n        var now = performance.now();\n        if (lastFrame) { ft = now - lastFrame; hist.push(ft); if (hist.length > 60) hist.shift(); if (ft > worst) worst = ft; }\n        lastFrame = now; frames++; dDraws = draws; dVerts = verts; draws = 0; verts = 0;\n        if (now - last >= 500) { fps = frames * 1000 / (now - last); frames = 0; last = now; worst = 0; if (on) render(); }\n        return p.apply(this, arguments);\n      };\n    }\n  };\n})();\n", MAIN="\n// ---- Layout (paths relative to this page) ----\nvar DOPPIO_DIR  = RAW + 'work/doppio/';              // contains listings.json and vendor/java_home/...\nvar LISTINGS    = DOPPIO_DIR + 'listings.json';\nvar GAME_JAR_URL = RAW + 'pz-web.jar';\nvar GAME_JAR_VFS = '/game/pz-web.jar';\nvar MAIN_CLASS  = 'zombie.GameWindow';\n\nvar statusEl = document.getElementById('status');\nfunction status(m) { statusEl.textContent = m || ''; console.log('[boot]', m); }\n\nfunction fail(what, e) { console.error(what, e); status(what + ': ' + (e && e.message || e)); }\n\n// Bump this whenever pz-web.jar changes so the cached copy is replaced.\nvar JAR_VERSION = '6';   // 6 = v5 + fused glTexCoord2f+glVertex (GL11.tv/tvf), per-tile ArrayList.get hoist, inlined tile/enum/sprite getters and math helpers\nvar QS = new URLSearchParams(location.search);\n\n// Start the game-jar download right now, in parallel with BrowserFS/JVM setup.\n// Uses Cache Storage so repeat visits skip the download entirely (?nocache=1 to bypass).\nfunction loadJar() {\n  var key = 'pz-web.jar?v=' + JAR_VERSION, useCache = !QS.has('nocache') && window.caches;\n  var fromNet = function () {\n    return fetch(GAME_JAR_URL).then(function (r) {\n      if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + GAME_JAR_URL);\n      if (!useCache) return r.arrayBuffer();\n      var copy = r.clone();\n      return r.arrayBuffer().then(function (buf) {\n        caches.open('pz-jar').then(function (c) { return c.keys().then(function (ks) {\n          return Promise.all(ks.map(function (k) { return c.delete(k); })).then(function () { return c.put(key, copy); });\n        }); }).catch(function () {});\n        return buf;\n      });\n    });\n  };\n  if (!useCache) return fromNet();\n  return caches.open('pz-jar').then(function (c) { return c.match(key); })\n    .then(function (hit) { return hit ? hit.arrayBuffer() : fromNet(); }, fromNet);\n}\nvar jarPromise = loadJar();\njarPromise.catch(function () {});   // reported below; avoids an unhandled-rejection warning if BrowserFS fails first\n\nBrowserFS.configure({\n  fs: 'MountableFileSystem',\n  options: {\n    '/sys':  { fs: 'XmlHttpRequest', options: { index: LISTINGS, baseUrl: DOPPIO_DIR } }, // Java class library, fetched lazily\n    '/tmp':  { fs: 'InMemory' },\n    '/game': { fs: 'InMemory' }\n  }\n}, function (err) {\n  if (err) return fail('BrowserFS init failed', err);\n  status('Downloading game jar...');\n  jarPromise.then(function (buf) {\n    var fs = BrowserFS.BFSRequire('fs'), Buffer = BrowserFS.BFSRequire('buffer').Buffer;\n    fs.writeFile(GAME_JAR_VFS, Buffer.from(buf), function (e) {\n      if (e) return fail('Could not store jar', e);\n      fs.mkdir('/tmp/lwjglcache', function () { startGame(); });   // README: game needs /tmp/lwjglcache\n    });\n  }, function (e) { fail('Could not load ' + GAME_JAR_URL, e); });\n});\n\nfunction startGame() {\n  var canvas = document.getElementById('gameCanvas');\n  var PZ = window.PZ, input = PZ.input;\n\n  // Letterbox: fit the canvas into the window keeping the game's aspect ratio (no stretching).\n  function fit() {\n    var w = canvas.width || 800, h = canvas.height || 600;\n    var s = Math.min(window.innerWidth / w, window.innerHeight / h);\n    canvas.style.width = Math.floor(w * s) + 'px'; canvas.style.height = Math.floor(h * s) + 'px';\n  }\n  window.addEventListener('resize', fit);\n\n  canvas.addEventListener('mousemove', function (e) {\n    var r = canvas.getBoundingClientRect();\n    input.mx = (e.clientX - r.left) * (canvas.width / r.width);\n    input.my = (e.clientY - r.top) * (canvas.height / r.height);\n  });\n  canvas.addEventListener('mousedown', function (e) { canvas.focus(); input.buttons |= (1 << e.button); });\n  window.addEventListener('mouseup', function (e) { input.buttons &= ~(1 << e.button); });\n  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });\n  canvas.addEventListener('wheel', function (e) { input.wheel += e.deltaY; e.preventDefault(); }, { passive: false });\n  window.addEventListener('keydown', function (e) {\n    var sc = PZ.keyCodeFor(e.code); if (!sc) return;\n    e.preventDefault(); PZ.pushKey(sc, 1, e.key && e.key.length === 1 ? e.key.charCodeAt(0) : 0);\n  });\n  window.addEventListener('keyup', function (e) {\n    var sc = PZ.keyCodeFor(e.code); if (!sc) return;\n    e.preventDefault(); PZ.pushKey(sc, 0, 0);\n  });\n  canvas.focus();\n  if (QS.has('audio')) {\n    var resumeAudio = function () { if (env.audio) env.audio.resume(); };\n    window.addEventListener('mousedown', resumeAudio); window.addEventListener('keydown', resumeAudio);\n  }\n\n  var renderer;\n  try { renderer = new PZ.Renderer(canvas); } catch (e) { return fail('WebGL init failed', e); }\n  fit();\n  PZHud.attach(renderer);\n\n  var env = {\n    renderer: renderer,\n    // Music/sfx are decoded by the browser now (see patched zombie.n.g), so audio is cheap. Opt in with ?audio=1\n    // (untested OpenAL emulation; AudioContext starts on your first click/keypress).\n    audio: QS.has('audio') ? new PZ.Audio() : null,\n    inflate: window.pako.inflate,\n    ASYNC: 6,                          // Doppio ThreadStatus.ASYNC_WAITING\n    log: function (m) { console.log('[game]', m); },\n    onDisplay: function (w, h) {\n      console.log('[display]', w, h);\n      canvas.width = w; canvas.height = h;\n      renderer.viewport = [0, 0, w, h]; renderer.gl.viewport(0, 0, w, h);\n      fit();\n    }\n  };\n\n  var JVM = Doppio.VM.JVM;\n  status('Booting JVM (loading Java class library)...');\n  var opts = JVM.getDefaultOptions('/sys');   // bootstrap = /sys/vendor/java_home/lib/*.jar\n  // The default bootstrap classpath is EVERY jar in java_home/lib (tools.jar, sa-jdi.jar, nashorn, localedata, ...).\n  // Doppio downloads and indexes each one before the game can start, so keep only what the game needs.\n  // If a NoClassDefFoundError appears, add that jar to KEEP_JARS (or load the page with ?fulljre=1 to disable the filter).\n  var KEEP_JARS = /\\/(rt|charsets|jce|jsse|resources|doppio|sunjce_provider)\\.jar$/;\n  if (!QS.has('fulljre')) {\n    var before = opts.bootstrapClasspath.length;\n    opts.bootstrapClasspath = opts.bootstrapClasspath.filter(function (p) { return !/\\.jar$/.test(p) || KEEP_JARS.test(p); });\n    console.log('[boot] bootstrap jars:', before, '->', opts.bootstrapClasspath.length);\n  }\n  opts.bootstrapClasspath.push('/sys/classes'); // doppio.security.DoppioProvider etc. (compiled from doppio/classes)\n  opts.classpath = [GAME_JAR_VFS];\n  opts.tmpDir = '/tmp';\n  // Doppio runs the JVM in time slices and only yields to the browser between them. The default slice target is 1000 ms, so the\n  // browser could not paint or deliver input for up to a second at a time. A short slice keeps the page responsive and costs almost nothing\n  // (one MessageChannel hop per slice). Tune with ?resp=<ms>.\n  opts.responsiveness = QS.has('resp') ? +QS.get('resp') : 12;\n  new JVM(opts, function (err, jvm) {\n    if (err) return fail('JVM boot failed', err);\n    jvm.registerNatives(PZ.makeNatives(env));\n    status('');\n    jvm.runClass(MAIN_CLASS, [], function (code) {\n      console.log('JVM exited with code', code);\n      status('JVM exited with code ' + code);\n    });\n  });\n}\n";
+  loadBlob(RAW+"package/dist/browserfs.js").then(function(){ return loadBlob(RAW+"host/doppio.js"); }).then(function(){ return loadBlob(RAW+"host/pzcore.js"); })
+  .then(function(){ return inline(HUD); }).then(function(){ return inline("var RAW="+JSON.stringify(RAW)+";\n"+MAIN); })
+  .then(function(){ setTimeout(function(){ var i=document.getElementById("bsn-intro"); if(i) i.style.display="none"; },20000); setTimeout(function(){ var n=document.getElementById("bsn-note"); if(n) n.classList.add("hide"); },30000); })
+  .catch(function(e){ document.getElementById("status").textContent="No se pudo cargar el juego: "+(e&&e.message||e)+". Recarga la página o prueba con otra red."; });
+})();
+</script>
+<script src="https://games.budsin.dev/classroom-hotkey.js"></script>
+</body>
+</html>
