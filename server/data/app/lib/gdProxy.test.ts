@@ -132,3 +132,10 @@ test("an aborted stream frees the song slot", async () => {
     await r.body!.cancel();   // el alumno cerró la pestaña a medias
   }
 });
+
+test("songUrlFromInfo: also accepts RobTop's own song CDN with a strict path, nothing else", () => {
+  const INFO = (url: string) => `1~|~7~|~2~|~X~|~10~|~${encodeURIComponent(url)}~|~7~|~1`;
+  expect(songUrlFromInfo(INFO("https://geometrydashcontent.b-cdn.net/songs/467339.mp3"))?.href).toBe("https://geometrydashcontent.b-cdn.net/songs/467339.mp3");
+  expect(songUrlFromInfo(INFO("https://geometrydashcontent.b-cdn.net/songs/12.ogg"))?.hostname).toBe("geometrydashcontent.b-cdn.net");
+  for (const bad of ["https://geometrydashcontent.b-cdn.net/other/467339.mp3", "https://geometrydashcontent.b-cdn.net/songs/../x.mp3", "https://geometrydashcontent.b-cdn.net/songs/a.mp3", "https://geometrydashcontent.b-cdn.net/songs/1.html", "https://geometrydashcontent.b-cdn.net:8443/songs/1.mp3", "https://geometrydashcontent.b-cdn.net.evil.com/songs/1.mp3", "https://evil.b-cdn.net/songs/1.mp3"]) expect(songUrlFromInfo(INFO(bad))).toBeNull();
+});

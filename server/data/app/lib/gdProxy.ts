@@ -50,10 +50,13 @@ async function readCapped(res: Response, max: number): Promise<Uint8Array | null
 }
 
 /* Canciones de Newgrounds: el juego pide www.newgrounds.com/audio/download/<id>, que bloquea la IP del VPS. En su lugar se le pregunta
- * a la API de RobTop (getGJSongInfo) el enlace oficial de la canción, y solo se descarga si apunta a audio.ngfiles.com. */
+ * a la API de RobTop (getGJSongInfo) el enlace oficial de la canción, y solo se descarga si apunta a audio.ngfiles.com o al CDN propio de RobTop (geometrydashcontent.b-cdn.net/songs/<id>). */
 export const NG_DL_RE = /^\/audio\/download\/(\d{1,9})$/;
 export const SONG_HOST = "audio.ngfiles.com";
 export const SONG_PATH_RE = /^\/\d{1,9}\/[A-Za-z0-9_.()%+,'!&\- ]{1,200}\.(mp3|ogg)$/i;
+// RobTop ya sirve parte de las canciones desde su propio CDN (dic-2026): mismo dueño que geometrydashfiles.b-cdn.net, ruta estricta /songs/<id>.mp3|ogg.
+export const SONG_CDN_HOST = "geometrydashcontent.b-cdn.net";
+export const SONG_CDN_PATH_RE = /^\/songs\/\d{1,9}\.(mp3|ogg)$/i;
 export const SONG_CACHE_BYTES = 40 * 1024 * 1024;
 export const MAX_SONGS_INFLIGHT = 3;   // cada canción se guarda entera en memoria mientras baja
 let songsInflight = 0;
@@ -75,8 +78,11 @@ export function songUrlFromInfo(text: string): URL | null {
     try {
       const u = new URL(decodeURIComponent(parts[i + 1]));
       if (u.protocol !== "https:" && u.protocol !== "http:") return null;
-      if (u.hostname !== SONG_HOST || u.port || u.username || u.password || !SONG_PATH_RE.test(decodeURIComponent(u.pathname))) return null;
-      return new URL(`https://${SONG_HOST}${u.pathname}${u.search}`);
+      if (u.port || u.username || u.password) return null;
+      const path = decodeURIComponent(u.pathname);
+      if (u.hostname === SONG_HOST && SONG_PATH_RE.test(path)) return new URL(`https://${SONG_HOST}${u.pathname}${u.search}`);
+      if (u.hostname === SONG_CDN_HOST && SONG_CDN_PATH_RE.test(path) && !path.includes("..")) return new URL(`https://${SONG_CDN_HOST}${u.pathname}${u.search}`);
+      return null;
     } catch { return null; }
   }
   return null;
