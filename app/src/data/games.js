@@ -2498,5 +2498,31 @@ export const GAMES = [
     "pro": false,
     "proRelease": null,
     "isNew": true
+  },
+  {
+    "id": "binding-of-isaac.html",
+    "name": "the browsing of isaac",
+    "title": "The Browsing of Isaac",
+    "href": "binding-of-isaac.html",
+    "cover": "portadas/binding-of-isaac.webp",
+    "type": "port",
+    "category": {
+      "es": "Port",
+      "en": "Port",
+      "pt": "Port"
+    },
+    "label": {
+      "es": "Disponible",
+      "en": "Available",
+      "pt": "Disponível"
+    },
+    "desc": {
+      "es": "Port web no oficial de The Binding of Isaac: Repentance+ (proyecto de chiikabu). Necesitas tu propia copia del juego.",
+      "en": "Unofficial web port of The Binding of Isaac: Repentance+ (a project by chiikabu). You need your own copy of the game.",
+      "pt": "Port web não oficial de The Binding of Isaac: Repentance+ (projeto de chiikabu). Você precisa da sua própria cópia do jogo."
+    },
+    "pro": false,
+    "proRelease": null,
+    "isNew": true
   }
 ];

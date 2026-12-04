@@ -55,6 +55,8 @@ Inspirada en interfaces de consola (como Nintendo Switch), prioriza velocidad, d
 
 ## 🎯 Catálogo completo (40 juegos)
 
+> **4-dic-2026:** nuevo **The Browsing of Isaac** (`binding-of-isaac.html`, categoría Port): página que **incrusta** `https://tboi.online/` en un `<iframe>` (port web no oficial de *The Binding of Isaac: Repentance+*, proyecto GPL-3.0 de chiikabu). Budsin **no aloja el juego ni sus archivos**: el proyecto exige que cada jugador use su propia copia. Portada: `portadas/binding-of-isaac.webp` (banner del README del proyecto, centrado sobre fondo difuminado).
+
 > **4-dic-2026:** se quitó **Footsin** del catálogo (entrada en `games.js`, `public/footsin.html`, que solo redirigía a `footsin.budsin.dev`, y su portada). El subdominio `footsin.budsin.dev` no está en este repo y no se tocó.
 
 | Juego                          | Categoría   |
