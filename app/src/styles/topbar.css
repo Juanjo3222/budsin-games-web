@@ -20,7 +20,7 @@
   font-size: 1.7rem;
   letter-spacing: 0.05em;
 }
-.topbar-logo { font-size: 1.5rem; }
+.topbar-logo { width: 40px; height: 40px; flex: none; display: block; border-radius: 50%; }
 .topbar-title strong { color: var(--accent); }
 .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lang-select, .sort-select, .field-select {

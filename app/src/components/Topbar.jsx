@@ -12,7 +12,7 @@ export default function Topbar() {
   return (
     <header className="topbar glass">
       <a className="topbar-brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>
-        <span className="topbar-logo">🎮</span>
+        <img className="topbar-logo" src="/budsin-logo.png" alt="" width="40" height="40" />
         <span className="topbar-title">
           Budsin <strong>Games</strong>
         </span>

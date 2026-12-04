@@ -55,7 +55,7 @@ Inspirada en interfaces de consola (como Nintendo Switch), prioriza velocidad, d
 
 ## 🎯 Catálogo completo (40 juegos)
 
-> **4-dic-2026:** **logo propio de Budsin Games**. El icono de las pestañas (`images.jpeg`/`images.ico`, la URL que exige la §3.1 de `AGENTS.md`) era el de Google Classroom; ahora es el logo del mando. También se reemplazaron `icon-192.png`, `icon-512.png`, `favicon.png` y `favicon.ico` (antes un logo ajeno de «EC2»). La caché del service worker pasó a `budsin-v4` para que las instalaciones refresquen los iconos. El modo oculto no cambia: sus disfraces (Classroom, Drive…) toman el icono de los servidores de Google.
+> **4-dic-2026:** **logo propio de Budsin Games**. El icono de las pestañas (`images.jpeg`/`images.ico`, la URL que exige la §3.1 de `AGENTS.md`) era el de Google Classroom; ahora es el logo del mando. También se reemplazaron `icon-192.png`, `icon-512.png`, `favicon.png` y `favicon.ico` (antes un logo ajeno de «EC2»). La caché del service worker pasó a `budsin-v4` para que las instalaciones refresquen los iconos. El modo oculto no cambia: sus disfraces (Classroom, Drive…) toman el icono de los servidores de Google. En la barra superior del portal, el emoji 🎮 se sustituyó por el logo redondo (`public/budsin-logo.png`, 96×96).
 
 > **4-dic-2026:** nuevo **The Browsing of Isaac** (`binding-of-isaac.html`, categoría Port): página que **incrusta** `https://tboi.online/` en un `<iframe>` (port web no oficial de *The Binding of Isaac: Repentance+*, proyecto GPL-3.0 de chiikabu). Budsin **no aloja el juego ni sus archivos**: el proyecto exige que cada jugador use su propia copia. Portada: `portadas/binding-of-isaac.webp` (banner del README del proyecto, centrado sobre fondo difuminado).
 
